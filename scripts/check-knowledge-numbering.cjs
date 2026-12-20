@@ -32,7 +32,7 @@ const { renderKnowledge, selectPolymathSubject, escapeHtml } = new Function(
   'DATA', 'STATE', 'document', 'history', 'getUserRecord',
   functionSource('escapeHtml', 'loadPersistedState') +
   functionSource('renderBookCardHTML', 'hasUserContent') +
-  functionSource('renderKnowledge', 'selectPolymathSubject') +
+  functionSource('setKnowledgeLayerFilter', 'selectPolymathSubject') +
   functionSource('selectPolymathSubject', 'toggleDemoLibrary') +
   'return { renderKnowledge, selectPolymathSubject, escapeHtml };'
 )(DATA, STATE, document, history, () => null);

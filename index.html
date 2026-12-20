@@ -234,6 +234,18 @@
       color: var(--text-primary);
       border-color: var(--border-strong);
     }
+    .alx-ksec-tab {
+      display: flex; flex-direction: column; gap: 2px; text-align: left;
+      padding: 0.85rem 1rem; border-radius: 0.9rem;
+      border: 1px solid var(--border-subtle); background: transparent;
+      color: var(--text-secondary); cursor: pointer; transition: all 0.15s ease;
+    }
+    .alx-ksec-tab:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .alx-ksec-tab.active {
+      background: var(--bg-elevated); color: var(--text-primary);
+      border-color: var(--accent-primary); box-shadow: inset 4px 0 0 var(--accent-primary);
+    }
+    .alx-ksec-tab:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
     .alx-pill.active {
       background-color: var(--accent-primary);
       color: var(--accent-primary-fg);
@@ -1037,22 +1049,33 @@
          75 Subjects · 1,182 Reading Placements · Seven Mastery Pathways
          ====================================================================== -->
     <section id="view-knowledge" class="hidden space-y-6">
-      <div class="alx-surface rounded-2xl p-5 space-y-4">
+      <!-- Two separate sections: a staged learning curriculum vs. a library of standalone nonfiction -->
+      <div class="alx-surface rounded-2xl p-2 grid grid-cols-1 sm:grid-cols-2 gap-2" role="tablist" aria-label="Knowledge sections">
+        <button type="button" id="ksec-btn-curriculum" role="tab" aria-selected="true" aria-controls="knowledge-main-panel" onclick="setKnowledgeSection('curriculum')" class="alx-ksec-tab active">
+          <span class="text-[11px] font-mono-code uppercase alx-accent-text">Section I · Learn a discipline</span>
+          <span class="font-serif-editorial text-lg sm:text-xl font-bold">Polymath Knowledge Curriculum</span>
+          <span class="text-xs alx-text-muted" id="ksec-curriculum-meta">Mastery pathways and Explore subjects, read in stages</span>
+        </button>
+        <button type="button" id="ksec-btn-nonfiction" role="tab" aria-selected="false" aria-controls="knowledge-main-panel" onclick="setKnowledgeSection('nonfiction')" class="alx-ksec-tab">
+          <span class="text-[11px] font-mono-code uppercase alx-accent-text">Section II · Read and argue</span>
+          <span class="font-serif-editorial text-lg sm:text-xl font-bold">Nonfiction Library</span>
+          <span class="text-xs alx-text-muted" id="ksec-nonfiction-meta">Great Nonfiction and Recent Nonfiction shelves</span>
+        </button>
+      </div>
+      <div class="alx-surface rounded-2xl p-5 space-y-4" id="knowledge-main-panel" role="tabpanel">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <span class="alx-badge" id="knowledge-count-badge">43 Subjects · 836 Books · 9 Mastery · 23 Explore</span>
-            <h1 class="font-serif-editorial text-2xl sm:text-4xl font-bold mt-1">Polymath Knowledge Curriculum</h1>
-            <p class="text-xs sm:text-sm alx-text-secondary max-w-3xl">
+            <span class="alx-badge" id="knowledge-count-badge">43 Subjects · 821 Books · 9 Mastery · 23 Explore</span>
+            <h1 class="font-serif-editorial text-2xl sm:text-4xl font-bold mt-1" id="knowledge-section-title">Polymath Knowledge Curriculum</h1>
+            <p class="text-xs sm:text-sm alx-text-secondary max-w-3xl" id="knowledge-section-desc">
               Explore 23 accessible nonfiction subjects in ReadingAtlas order, typically 5–10 books each. The nine Mastery pathways retain their comprehensive, five-stage learning programmes.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <select id="poly-scale-filter" onchange="setKnowledgeLayerFilter(this.value)" aria-label="Filter by Pathway Depth" class="alx-input text-xs">
-              <option value="ALL">All 43 Subjects (836 Books)</option>
-              <option value="DEEP">9 Mastery Pathways (Beginner → Advanced)</option>
-              <option value="CORE">23 Accessible Nonfiction Subjects</option>
-              <option value="GREAT">Great Nonfiction — 250 Books</option>
-              <option value="RECENT">Recent Nonfiction — 100 Books</option>
+            <select id="poly-scale-filter" onchange="setKnowledgeLayerFilter(this.value)" aria-label="Filter within this section" class="alx-input text-xs">
+              <option value="CURRICULUM">Whole Curriculum</option>
+              <option value="DEEP">Mastery Pathways (Beginner → Advanced)</option>
+              <option value="CORE">Explore Subjects</option>
             </select>
             <select id="poly-stage-filter" onchange="renderKnowledge()" aria-label="Filter by Learning Stage" class="alx-input text-xs">
               <option value="ALL">All 5 Learning Stages</option>
@@ -1065,10 +1088,14 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="alx-btn-secondary px-3.5 py-2 text-xs" onclick="STATE.polyCluster='ALL'; document.getElementById('poly-search-input').value=''; document.getElementById('poly-stage-filter').value='ALL'; navigateTo('knowledge','all','eastern-nonduality')">Explore Non-Duality &amp; Eastern Philosophy · 25 Books →</button>
-          <span class="text-xs alx-text-muted">Advaita Vedānta · Kashmir Śaivism · Buddhist philosophy · Daoism</span>
-        </div>
+        <div id="knowledge-section-note" class="text-xs alx-subtle rounded-lg p-3 leading-relaxed"></div>
+        <div id="knowledge-curriculum-extras" class="space-y-3">
+          <div id="polymath-start-here"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="alx-btn-secondary px-3.5 py-2 text-xs" onclick="STATE.polyCluster='ALL'; document.getElementById('poly-search-input').value=''; document.getElementById('poly-stage-filter').value='ALL'; navigateTo('knowledge','all','eastern-nonduality')">Explore Non-Duality &amp; Eastern Philosophy · 25 Books →</button>
+            <span class="text-xs alx-text-muted">Advaita Vedānta · Kashmir Śaivism · Buddhist philosophy · Daoism</span>
+          </div>
+          </div>
         <div id="poly-cluster-pills" class="flex flex-wrap gap-1.5"></div>
         <input id="poly-search-input" type="search" oninput="renderKnowledge()" placeholder="Search subjects or books (e.g., biology, politics, art, Japan, taste, comedy, color)..." class="alx-input w-full text-xs sm:text-sm" />
 
@@ -1267,8 +1294,9 @@
         <div id="stab-panel-summary" class="hidden space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-serif-editorial text-xl font-bold">Personal Synthesis Summary</h3>
-              <p class="text-xs alx-text-muted">Distill the book's thesis, structure, and personal resonance in your own words. Auto-saves as you type.</p>
+              <h3 class="font-serif-editorial text-xl font-bold" id="studio-sum-heading">Personal Synthesis Summary</h3>
+              <p class="text-xs alx-text-muted" id="studio-sum-intro">Distill the book's thesis, structure, and personal resonance in your own words. Auto-saves as you type.</p>
+              <span class="alx-badge mt-1.5 inline-block" id="studio-sum-mode">General Prompts</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="studio-autosave-indicator" class="alx-badge">Auto-Save Ready</span>
@@ -1778,12 +1806,159 @@
       DATA.authors100.push({"id":102,"slug":"br-ambedkar","name":"Dr. B. R. Ambedkar","country":"India","era":"1891–1956","genre":"Social Philosophy, Law, Economics & Political Thought","bio":"Bhimrao Ramji Ambedkar was an economist, jurist, constitutional thinker, and leader of the anti-caste movement in India. He chaired the Constituent Assembly's Drafting Committee and wrote extensively on caste, political representation, democracy, monetary economics, and Buddhism.","autobiography":"Waiting for a Visa (autobiographical episodes; written in the 1930s, published posthumously); see also his speeches and correspondence in the collected Writings and Speeches.","startBook":"Begin with Annihilation of Caste (1936) for his critique of caste hierarchy and social reform; then read Castes in India: Their Mechanism, Genesis and Development (1916) to encounter his earlier comparative analysis.","middleWorks":["Who Were the Shudras? (1946) and The Untouchables (1948) — historical arguments about caste, to be studied critically alongside subsequent scholarship.","States and Minorities (1947) and selected Constituent Assembly speeches — political safeguards, rights, constitutional design and social democracy.","The Problem of the Rupee: Its Origin and Its Solution (1923) — currency, monetary institutions and Ambedkar's early economic research.","Thoughts on Linguistic States (1955) and Pakistan or the Partition of India (revised 1940s editions) — nationhood, language, federalism and minority representation."],"endBook":"Conclude with The Buddha and His Dhamma (published posthumously in 1957), alongside Buddha or Karl Marx and selected late speeches, to examine Ambedkar's Navayāna Buddhist ethical and social philosophy.","translationGuide":"Edition Guide: Most major prose works were originally written in English. Compare accessible standalone editions with the Government of Maharashtra / Dr. Ambedkar Foundation's Dr. Babasaheb Ambedkar: Writings and Speeches volumes. Note original dates, later revisions, and editorial differences; The Buddha and His Dhamma was published posthumously.","companionBooks":"For autobiography, read Waiting for a Visa; for biography and context consult Eleanor Zelliot, Ambedkar's World; Christophe Jaffrelot, Dr Ambedkar and Untouchability; and Aakash Singh Rathore, Becoming Babasaheb. Compare later caste scholarship and constitutional interpretations rather than treating any one interpretation as conclusive.","pathway":["Annihilation of Caste & Castes in India","Who Were the Shudras? · States and Minorities · The Problem of the Rupee","The Buddha and His Dhamma · Buddha or Karl Marx"],"tradition":"Anti-Caste Thought · Constitutionalism · Social Democracy · Navayāna Buddhism","techniques":"Uses historical and comparative analysis, social critique, legal argument, institutional design and economic reasoning. Trace changes across early academic papers, constitutional interventions, and later Buddhist works."});
     }
 
+    /* December 2026 duplicate consolidation.
+       The same book sometimes entered the catalogue twice under a long and a short title
+       (e.g. "Thinking in Systems: A Primer" and "Thinking in Systems"), or with a different
+       author spelling ("&" vs "and"), which produced two work IDs for one book. Each group
+       below is one book: the first ID is kept, the others are aliases. Every placement is
+       rewritten to the kept ID, the fuller title is displayed, and repeated copies inside a
+       single list (country, theme, subject or shelf) are removed. Distinct works that only
+       share a name (an essay vs. the book, Volume 1 vs. Volume 2) are deliberately not listed.
+       Saved personal records stored under an alias ID are migrated in loadPersistedState(). */
+    const DUPLICATE_WORK_GROUPS = [
+      ["samskaraariteforadeadman__urananthamurthy","samskara__urananthamurthy"],
+      ["middlemarchastudyofprovinciallife__georgeeliot","middlemarch__georgeeliot"],
+      ["frankensteinorthemodernprometheus__maryshelley","frankenstein__maryshelley"],
+      ["mobydickorthewhale__hermanmelville","mobydick__hermanmelville"],
+      ["thedoll__bolesawprus","thedoll__boleslawprus"],
+      ["theweddingofzein__tayebsalih","weddingofzein__tayebsalih"],
+      ["congoincbismarckstestament__inkolijeanbofane","congoinc__inkolijeanbofane"],
+      ["thebleedingofthestone__ibrahimalkoni","bleedingofthestone__ibrahimalkoni"],
+      ["lanarkalifeinfourbooks__alasdairgray","lanark__alasdairgray"],
+      ["braidingsweetgrassindigenouswisdomscientificknowledgeandtheteachingsofplants__robinwallkimmerer","braidingsweetgrass__robinwallkimmerer"],
+      ["veyipadagalu__viswanathasatyanarayana","veyipadagaluathousandhoods__viswanathasatyanarayana"],
+      ["cameralucidareflectionsonphotography__rolandbarthes","cameralucida__rolandbarthes"],
+      ["theanthropocenereviewedessaysonahumancenteredplanet__johngreen","theanthropocenereviewed__johngreen"],
+      ["fourthousandweekstimemanagementformortals__oliverburkeman","fourthousandweeks__oliverburkeman"],
+      ["theargumentativeindianwritingsonindianhistorycultureandidentity__amartyasen","theargumentativeindian__amartyasen"],
+      ["shekharekjeevani__sachchidanandahiranandavatsyayanagyeya","shekharekjivani__agyeya"],
+      ["indiaaftergandhithehistoryoftheworldslargestdemocracy__ramachandraguha","indiaaftergandhi__ramachandraguha"],
+      ["everybodylovesagooddroughtstoriesfromindiaspoorestdistricts__psainath","everybodylovesagooddrought__psainath"],
+      ["theanarchytherelentlessriseoftheeastindiacompany__williamdalrymple","theanarchy__williamdalrymple"],
+      ["thegoldenroadhowancientindiatransformedtheworld__williamdalrymple","thegoldenroad__williamdalrymple"],
+      ["thedispossessedanambiguousutopia__ursulakleguin","thedispossessed__ursulakleguin"],
+      ["howtosolveitanewaspectofmathematicalmethod__georgeplya","howtosolveit__georgepolya"],
+      ["infinitepowershowcalculusrevealsthesecretsoftheuniverse__stevenstrogatz","infinitepowers__stevenstrogatz"],
+      ["thejoyofxaguidedtourofmathfromonetoinfinity__stevenstrogatz","thejoyofx__stevenstrogatz"],
+      ["nonlineardynamicsandchaoswithapplicationstophysicsbiologychemistryandengineering__stevenhstrogatz","nonlineardynamicsandchaos__stevenhstrogatz"],
+      ["thinkinginsystemsaprimer__donellahmeadows","thinkinginsystems__donellahmeadows"],
+      ["scaletheuniversallawsoflifegrowthanddeathinorganismscitiesandcompanies__geoffreywest","scale__geoffreywest"],
+      ["gdelescherbachaneternalgoldenbraid__douglasrhofstadter","godelescherbach__douglashofstadter"],
+      ["networks__marknewman","networks__markejnewman"],
+      ["introductiontothetheoryofcomplexsystems__stefanthurnerrudolfhanelpeterklimek","introductiontothetheoryofcomplexsystems__stefanthurnerrudolfhanelandpeterklimek"],
+      ["thedawnofeverythinganewhistoryofhumanity__davidgraeberdavidwengrow","thedawnofeverything__davidgraeberanddavidwengrow"],
+      ["dontsleeptherearesnakeslifeandlanguageintheamazonianjungle__danielleverett","dontsleeptherearesnakes__danielleverett"],
+      ["smallplaceslargeissuesanintroductiontosocialandculturalanthropology__thomashyllanderiksen","smallplaceslargeissues__thomashyllanderiksen"],
+      ["purityanddangerananalysisofconceptsofpollutionandtaboo__marydouglas","purityanddanger__marydouglas"],
+      ["themomtesthowtotalktocustomerslearnifyourbusinessisagoodidea__robfitzpatrick","themomtest__robfitzpatrick"],
+      ["inspiredhowtocreatetechproductscustomerslove__martycagan","inspired__martycagan"],
+      ["buildanunorthodoxguidetomakingthingsworthmaking__tonyfadell","build__tonyfadell"],
+      ["escapingthebuildtraphoweffectiveproductmanagementcreatesrealvalue__melissaperri","escapingthebuildtrap__melissaperri"],
+      ["empoweredordinarypeopleextraordinaryproducts__martycaganchrisjones","empowered__martycaganandchrisjones"],
+      ["leananalyticsusedatatobuildabetterstartupfaster__alistaircrollbenjaminyoskovitz","leananalytics__alistaircrollandbenjaminyoskovitz"],
+      ["7powersthefoundationsofbusinessstrategy__hamiltonhelmer","7powers__hamiltonhelmer"],
+      ["aiengineeringbuildingapplicationswithfoundationmodels__chiphuyen","aiengineering__chiphuyen"],
+      ["designingmachinelearningsystemsaniterativeprocessforproductionreadyapplications__chiphuyen","designingmachinelearningsystems__chiphuyen"],
+      ["thecoldstartproblemhowtostartandscalenetworkeffects__andrewchen","thecoldstartproblem__andrewchen"],
+      ["birdbybirdsomeinstructionsonwritingandlife__annelamott","birdbybird__annelamott"],
+      ["onwritingamemoirofthecraft__stephenking","onwriting__stephenking"],
+      ["steeringthecraftatwentyfirstcenturyguidetosailingtheseaofstory__ursulakleguin","steeringthecraft__ursulakleguin"],
+      ["obviouslyawesomehowtonailproductpositioningsocustomersgetitbuyitloveit__aprildunford","obviouslyawesome__aprildunford"],
+      ["grokkingalgorithms__adityabhargava","grokkingalgorithms__adityaybhargava"],
+      ["operatingsystemsthreeeasypieces__remziharpacidusseauandandreacarpacidusseau","operatingsystemsthreeeasypieces__remziharpacidusseauandreacarpacidusseau"],
+      ["computersystemsaprogrammersperspective__randalebryantdavidrohallaron","computersystemsaprogrammersperspective__randalebryantanddavidrohallaron"],
+      ["beasyouaretheteachingsofsriramanamaharshi__sriramanamaharshieditedbydavidgodman","beasyouare__ramanamaharshieddavidgodman"],
+      ["iamthattalkswithsrinisargadattamaharaj__srinisargadattamaharaj","iamthat__nisargadattamaharaj"],
+      ["theembodiedmind__franciscovarelaevanthompsonandeleanorrosch","theembodiedmind__franciscojvarelaevanthompsonandeleanorrosch"],
+      ["thinkacompellingintroductiontophilosophy__simonblackburn","think__simonblackburn"],
+      ["beingyouanewscienceofconsciousness__anilseth","beingyou__anilseth"],
+      ["somethingdeeplyhiddenquantumworldsandtheemergenceofspacetime__seancarroll","somethingdeeplyhidden__seancarroll"],
+      ["theinformationahistoryatheoryaflood__jamesgleick","theinformation__jamesgleick"],
+      ["thevitalquestionenergyevolutionandtheoriginsofcomplexlife__nicklane","thevitalquestion__nicklane"],
+      ["pooreconomics__abhijitvbanerjeeestherduflo","pooreconomics__abhijitbanerjeeandestherduflo"],
+      ["misbehavingthemakingofbehavioraleconomics__richardhthaler","misbehaving__richardhthaler"],
+      ["bowlingalonethecollapseandrevivalofamericancommunity__robertdputnam","bowlingalone__robertdputnam"],
+      ["thesilkroadsanewhistoryoftheworld__peterfrankopan","thesilkroads__peterfrankopan"],
+      ["energyandcivilizationahistory__vaclavsmil","energyandcivilization__vaclavsmil"],
+      ["theinventionofnaturealexandervonhumboldtsnewworld__andreawulf","theinventionofnature__andreawulf"]
+    ];
+    const WORK_ID_ALIASES = new Map();
+    DUPLICATE_WORK_GROUPS.forEach(([keep, ...aliases]) => aliases.forEach(a => WORK_ID_ALIASES.set(a, keep)));
+    const DUPLICATE_CONSOLIDATION = (function consolidateDuplicateWorks() {
+      const containers = [
+        ...DATA.world100.map(c => c.books),
+        DATA.short250, DATA.gems350, DATA.nonNovel500, DATA.india150, DATA.scifi100,
+        ...DATA.polymath51.map(s => s.books)
+      ];
+      const canonicalId = id => WORK_ID_ALIASES.get(id) || id;
+      const hasYear = y => /\d{3,4}/.test(String(y || ""));
+      const groupIds = new Set(DUPLICATE_WORK_GROUPS.map(g => g[0]));
+      // Gather every record of each duplicate group so the best display fields can be chosen.
+      const members = new Map();
+      containers.forEach(list => list.forEach(b => {
+        const id = canonicalId(b.workId);
+        if (!groupIds.has(id)) return;
+        if (!members.has(id)) members.set(id, []);
+        members.get(id).push(b);
+      }));
+      const canonical = new Map();
+      members.forEach((recs, id) => {
+        const longest = key => recs.map(r => String(r[key] || "")).sort((a, b) => b.length - a.length)[0];
+        const kept = recs.find(r => r.workId === id) || recs[0];
+        canonical.set(id, {
+          title: longest("title"),
+          author: longest("author"),
+          year: hasYear(kept.year) ? kept.year : (recs.map(r => r.year).find(hasYear) || kept.year),
+          authorGuideId: recs.map(r => r.authorGuideId).find(Boolean) || null
+        });
+      });
+      const fillable = ["translator", "translation", "url", "isDirectUrl", "langStatus", "disambiguationNote"];
+      let removed = 0;
+      containers.forEach(list => {
+        const seen = new Map();
+        for (let i = 0; i < list.length; i++) {
+          const b = list[i];
+          const id = canonicalId(b.workId);
+          const canon = canonical.get(id);
+          if (canon) {
+            b.workId = id;
+            // Keep the wording of the source list for provenance when the display title changes.
+            if (b.title !== canon.title && b.sourceTitle == null) b.sourceTitle = b.title;
+            if (b.author !== canon.author && b.sourceAuthor == null) b.sourceAuthor = b.author;
+            b.title = canon.title;
+            b.author = canon.author;
+            b.year = canon.year;
+            if (canon.authorGuideId) b.authorGuideId = canon.authorGuideId;
+          }
+          if (seen.has(id)) {
+            const keep = seen.get(id);
+            fillable.forEach(k => { if (keep[k] == null && b[k] != null) keep[k] = b[k]; });
+            list.splice(i, 1);
+            i--;
+            removed++;
+          } else {
+            seen.set(id, b);
+          }
+        }
+      });
+      return { groups: DUPLICATE_WORK_GROUPS.length, aliases: WORK_ID_ALIASES.size, repeatedCopiesRemoved: removed };
+    })();
+
     const NOV_2026_AUDIT = DATA.meta.auditSummary;
     NOV_2026_AUDIT.polymathSubjects = DATA.polymath51.length;
     NOV_2026_AUDIT.polymathDeepSubjects = DATA.polymath51.filter(s => s.knowledgeLayer === "mastery").length;
     NOV_2026_AUDIT.polymathCoreSubjects = DATA.polymath51.filter(s => s.knowledgeLayer === "world").length;
     NOV_2026_AUDIT.polymathBooks = DATA.polymath51.reduce((n,s) => n+s.books.length,0);
     NOV_2026_AUDIT.authorGuides = DATA.authors100.length;
+    NOV_2026_AUDIT.greatNonfictionBooks = DATA.polymath51.filter(s => s.knowledgeLayer === "great-nonfiction").reduce((n,s) => n+s.books.length,0);
+    NOV_2026_AUDIT.recentNonfictionBooks = DATA.polymath51.filter(s => s.knowledgeLayer === "recent-nonfiction").reduce((n,s) => n+s.books.length,0);
+    // Literature counts are recomputed so navigation labels reflect the merged duplicates.
+    NOV_2026_AUDIT.worldBooks = DATA.world100.reduce((n,c) => n+c.books.length,0);
+    NOV_2026_AUDIT.shortFiction = DATA.short250.length;
+    NOV_2026_AUDIT.usedGems = DATA.gems350.length;
+    NOV_2026_AUDIT.nonNovel = DATA.nonNovel500.length;
+    NOV_2026_AUDIT.indiaCanon = DATA.india150.length;
+    NOV_2026_AUDIT.scienceFiction = DATA.scifi100.length;
 
 
     /* Build canonical lookup maps, including curated Nov 2026 additions. */
@@ -1801,8 +1976,10 @@
           : "Search lookup — not a direct reading link";
       }
       if (!b.collections) b.collections = [];
+      const membership = { collectionId, collectionLabel, subLabel: subCategory };
+      if (extraMeta.knowledgeLayer) membership.knowledgeLayer = extraMeta.knowledgeLayer;
       if (!b.collections.some(c => c.collectionId === collectionId && c.subLabel === subCategory)) {
-        b.collections.push({ collectionId, collectionLabel, subLabel: subCategory });
+        b.collections.push(membership);
       }
       const entry = Object.assign(b, {
         _collectionId: collectionId,
@@ -1815,7 +1992,7 @@
       } else {
         const existing = WORK_BY_ID.get(b.workId);
         if (!existing.collections.some(c => c.collectionId === collectionId && c.subLabel === subCategory)) {
-          existing.collections.push({ collectionId, collectionLabel, subLabel: subCategory });
+          existing.collections.push(membership);
         }
         b.collections = existing.collections;
         if (!existing.translator && entry.translator) existing.translator = entry.translator;
@@ -1838,8 +2015,26 @@
     DATA.india150.forEach(x => registerBookPlacement(x, "india-canon", "India Canon", x.cat));
     DATA.scifi100.forEach(b => registerBookPlacement(b, "science-fiction", "Science Fiction", b.era));
     DATA.polymath51.forEach(s => {
-      s.books.forEach(b => registerBookPlacement(b, "knowledge", "Polymath Curriculum", s.subject, { subjectId: s.id, subjectName: s.subject, cluster: s.cluster }));
+      const inCurriculum = s.knowledgeLayer === "mastery" || s.knowledgeLayer === "world";
+      s.books.forEach(b => registerBookPlacement(b, "knowledge", inCurriculum ? "Polymath Curriculum" : "Nonfiction Library", s.subject, { subjectId: s.id, subjectName: s.subject, cluster: s.cluster, knowledgeLayer: s.knowledgeLayer }));
     });
+    /* Orientation read for the whole curriculum (added December 2026), shown as "Start Here". */
+    const POLYMATH_ORIENTATION_BOOK = {
+      workId: "thepolymathaculturalhistoryfromleonardodavincitosusansontag__peterburke",
+      title: "The Polymath: A Cultural History from Leonardo da Vinci to Susan Sontag",
+      author: "Peter Burke",
+      year: "2020",
+      type: "Cultural History / Collective Biography",
+      kind: "Narrative Nonfiction",
+      level: "Start Here",
+      stage: "1. Orientation",
+      stageRole: "Start Here — What Is a Polymath?",
+      why: "The orientation read for this curriculum. Cambridge cultural historian Peter Burke surveys some 500 Western polymaths across six centuries, from Leonardo da Vinci, Leibniz and Alexander von Humboldt to Susan Sontag. He asks why wide learning flourished in the age of printing, global discovery and the Scientific Revolution, why the explosion of knowledge later pushed scholars into specialisms, and what temperament (curiosity, restlessness, memory, energy) lets a few people range across many fields anyway. It has a historian's depth but is written for curious general readers; read it first to understand the ideal the rest of the curriculum trains toward.",
+      url: "https://yalebooks.yale.edu/book/9780300260465/the-polymath",
+      isDirectUrl: false,
+      linkLabel: "Publisher Page"
+    };
+    registerBookPlacement(POLYMATH_ORIENTATION_BOOK, "knowledge", "Polymath Curriculum", "Start Here · What Is a Polymath?", { knowledgeLayer: "curriculum-orientation", subjectName: "Start Here" });
     // Recalculate totals from registered placements; duplicate books remain cross-listed, not double-counted.
     NOV_2026_AUDIT.totalPlacements = ALL_PLACEMENTS.length;
     NOV_2026_AUDIT.uniqueCanonicalWorks = WORK_BY_ID.size;
@@ -2090,6 +2285,7 @@
               };
             });
           }
+          if (migrateAliasedUserRecords() > 0) savePersistedState();
           // Register any custom books into WORK_BY_ID
           STATE.customBooks.forEach(cb => {
             if (!WORK_BY_ID.has(cb.workId)) {
@@ -2101,6 +2297,39 @@
       } catch (e) {
         console.warn("Could not parse saved localStorage state:", e);
       }
+    }
+
+    /* Move personal records saved under a merged duplicate work ID onto the kept ID,
+       combining them if the reader had progress under both titles. */
+    function migrateAliasedUserRecords() {
+      const statusRank = { "": 0, "Want to Read": 1, "Reading": 2, "Completed": 3 };
+      let migrated = 0;
+      Object.keys(STATE.userLibrary).forEach(oldId => {
+        const newId = WORK_ID_ALIASES.get(oldId);
+        if (!newId) return;
+        const from = STATE.userLibrary[oldId];
+        const into = STATE.userLibrary[newId];
+        delete STATE.userLibrary[oldId];
+        migrated++;
+        if (!into) {
+          const canon = WORK_BY_ID.get(newId);
+          STATE.userLibrary[newId] = Object.assign(from, { workId: newId }, canon ? { title: canon.title, author: canon.author } : {});
+          return;
+        }
+        if ((statusRank[from.status] || 0) > (statusRank[into.status] || 0)) into.status = from.status;
+        into.rating = Math.max(Number(into.rating || 0), Number(from.rating || 0));
+        ["dateStarted", "dateFinished"].forEach(k => { if (!into[k] && from[k]) into[k] = from[k]; });
+        into.personalTags = [...new Set([into.personalTags, from.personalTags].join(",").split(",").map(t => t.trim()).filter(Boolean))].join(", ");
+        if (from.summary) {
+          into.summary = into.summary || {};
+          ["thesis", "takeaways", "reflection"].forEach(k => {
+            const a = (into.summary[k] || "").trim(), b = (from.summary[k] || "").trim();
+            into.summary[k] = a && b && a !== b ? `${a}\n\n${b}` : (a || b);
+          });
+        }
+        into.notes = [...(Array.isArray(into.notes) ? into.notes : []), ...(Array.isArray(from.notes) ? from.notes : [])];
+      });
+      return migrated;
     }
 
     function savePersistedState() {
@@ -2189,11 +2418,13 @@
         { id: "authors", label: `Author Guides (${DATA.meta.auditSummary.authorGuides})` }
       ],
       knowledge: [
-        { id: "all", label: `All ${DATA.meta.auditSummary.polymathSubjects} Subjects (${DATA.meta.auditSummary.polymathBooks} Books)` },
+        // Section I: the Polymath Curriculum. Section II: the Nonfiction Library.
+        { id: "curriculum", label: `Polymath Curriculum (${DATA.meta.auditSummary.polymathDeepSubjects + DATA.meta.auditSummary.polymathCoreSubjects} Subjects)` },
         { id: "deep", label: `Mastery Pathways (${DATA.meta.auditSummary.polymathDeepSubjects})` },
         { id: "core", label: `Explore Fields (${DATA.meta.auditSummary.polymathCoreSubjects})` },
-        { id: "great", label: "Great Nonfiction (250)" },
-        { id: "recent", label: "Recent Nonfiction (100)" }
+        { id: "nonfiction", label: `Nonfiction Library (${DATA.meta.auditSummary.greatNonfictionBooks + DATA.meta.auditSummary.recentNonfictionBooks} Books)`, sectionStart: true },
+        { id: "great", label: `Great Nonfiction (${DATA.meta.auditSummary.greatNonfictionBooks})` },
+        { id: "recent", label: `Recent Nonfiction (${DATA.meta.auditSummary.recentNonfictionBooks})` }
       ],
       library: [
         { id: "shelf", label: "Reading Shelf & Custom Books" },
@@ -2205,7 +2436,11 @@
     function navigateTo(mainDest, subDest = "", param = "", updateHash = true) {
       STATE.routeMain = mainDest;
       if (mainDest === "literature" && !subDest) subDest = STATE.routeSub && SUBNAV_CONFIG.literature.some(x => x.id === STATE.routeSub) ? STATE.routeSub : "world";
-      if (mainDest === "knowledge" && !subDest) subDest = "all";
+      if (mainDest === "knowledge" && (!subDest || subDest === "all")) {
+        // "All" now opens whichever section holds the requested subject (curriculum by default).
+        const linked = param && DATA.polymath51.find(s => s.id === param);
+        subDest = linked && (linked.knowledgeLayer === "great-nonfiction" || linked.knowledgeLayer === "recent-nonfiction") ? "nonfiction" : "curriculum";
+      }
       if (mainDest === "library" && !subDest) subDest = "shelf";
       STATE.routeSub = subDest;
       STATE.routeParam = param;
@@ -2234,7 +2469,7 @@
       const subItems = document.getElementById("subnav-items");
       if (SUBNAV_CONFIG[mainDest]) {
         subBar.classList.remove("hidden");
-        subItems.innerHTML = SUBNAV_CONFIG[mainDest].map(item => `
+        subItems.innerHTML = SUBNAV_CONFIG[mainDest].map(item => `${item.sectionStart ? '<span class="self-stretch w-px mx-1.5 bg-[var(--border-strong)]" aria-hidden="true"></span>' : ""}
           <button type="button" onclick="navigateTo('${mainDest}', '${item.id}')" class="alx-pill ${item.id === subDest ? 'active' : ''}">
             ${escapeHtml(item.label)}
           </button>
@@ -2282,14 +2517,14 @@
           const search = document.getElementById("poly-search-input");
           if (search) search.value = "";
         }
-        const scaleSel = document.getElementById("poly-scale-filter");
-        if (scaleSel) {
-          if (subDest === "deep") scaleSel.value = "DEEP";
-          else if (subDest === "core") scaleSel.value = "CORE";
-          else if (subDest === "great") scaleSel.value = "GREAT";
-          else if (subDest === "recent") scaleSel.value = "RECENT";
-          else scaleSel.value = "ALL";
+        const scaleByRoute = {curriculum:"CURRICULUM",deep:"DEEP",core:"CORE",nonfiction:"NONFICTION",great:"GREAT",recent:"RECENT"};
+        let scale = scaleByRoute[subDest];
+        if (!scale) {
+          // Older "all" links open the section that holds the requested subject.
+          const linked = param && DATA.polymath51.find(s => s.id === param);
+          scale = linked && (linked.knowledgeLayer === "great-nonfiction" || linked.knowledgeLayer === "recent-nonfiction") ? "NONFICTION" : "CURRICULUM";
         }
+        syncKnowledgeSectionUI(scale);
         if (param && DATA.polymath51.some(s => s.id === param)) {
           STATE.selectedSubjectId = param;
         }
@@ -2321,7 +2556,7 @@
         navigateTo("literature", parts[1] || "world", parts[2] || "", false);
       } else if (parts[0] === "knowledge") {
         const subOrId = parts[1] || "all";
-        if (["all", "deep", "core"].includes(subOrId)) {
+        if (["all", "curriculum", "deep", "core", "nonfiction", "great", "recent"].includes(subOrId)) {
           navigateTo("knowledge", subOrId, parts[2] || "", false);
         } else {
           navigateTo("knowledge", "all", subOrId, false);
@@ -2345,7 +2580,7 @@
         ? `<span class="text-xs alx-accent-text font-semibold">${"★".repeat(uRec.rating)}</span>`
         : "";
       const crossCount = b.collections && b.collections.length > 1
-        ? `<span class="alx-badge" title="Cross-listed in ${b.collections.map(c => c.collectionLabel).join(', ')}">${b.collections.length} Collections</span>`
+        ? `<span class="alx-badge" title="Cross-listed in ${escapeHtml([...new Set(b.collections.map(c => c.subLabel ? `${c.collectionLabel} · ${c.subLabel}` : c.collectionLabel))].join('; '))}">${b.collections.length} Collections</span>`
         : "";
       const authorLink = b.authorGuideId
         ? `<button type="button" onclick="event.stopPropagation(); openAuthorGuideModal('${escapeHtml(b.authorGuideId)}')" class="underline decoration-dotted hover:text-[var(--accent-primary)] font-medium">${escapeHtml(b.author)}</button>`
@@ -3608,22 +3843,88 @@
        3. KNOWLEDGE & POLYMATH 51 SUBJECTS VIEW
        ======================================================================== */
     function setKnowledgeLayerFilter(value) {
-      const routes = {ALL:"all",DEEP:"deep",CORE:"core",GREAT:"great",RECENT:"recent"};
+      const routes = {ALL:"all",CURRICULUM:"curriculum",DEEP:"deep",CORE:"core",NONFICTION:"nonfiction",GREAT:"great",RECENT:"recent"};
       navigateTo("knowledge",routes[value] || "all");
     }
 
+    function setKnowledgeSection(section) {
+      navigateTo("knowledge", section === "nonfiction" ? "nonfiction" : "curriculum");
+    }
+
+    const NONFICTION_SCALES = ["NONFICTION", "GREAT", "RECENT"];
+    function knowledgeSectionFor(scale) {
+      return NONFICTION_SCALES.includes(scale) ? "nonfiction" : "curriculum";
+    }
+
+    /* Keep the section tabs, heading, note and in-section filter in step with the active scale. */
+    function syncKnowledgeSectionUI(scale) {
+      const section = knowledgeSectionFor(scale);
+      const count = layer => DATA.polymath51.filter(s => s.knowledgeLayer === layer);
+      const books = subjects => subjects.reduce((n, s) => n + s.books.length, 0);
+      const mastery = count("mastery"), explore = count("world"), great = count("great-nonfiction"), recent = count("recent-nonfiction");
+      const options = section === "curriculum"
+        ? [["CURRICULUM", `Whole Curriculum — ${mastery.length + explore.length} Subjects`],
+           ["DEEP", `${mastery.length} Mastery Pathways (Beginner → Advanced)`],
+           ["CORE", `${explore.length} Explore Subjects`]]
+        : [["NONFICTION", `Whole Library — ${books(great) + books(recent)} Books`],
+           ["GREAT", `Great Nonfiction — ${books(great)} Books`],
+           ["RECENT", `Recent Nonfiction (2024–2026) — ${books(recent)} Books`]];
+      const sel = document.getElementById("poly-scale-filter");
+      if (sel) {
+        sel.innerHTML = options.map(([v, label]) => `<option value="${v}">${escapeHtml(label)}</option>`).join("");
+        sel.value = options.some(([v]) => v === scale) ? scale : options[0][0];
+      }
+      ["curriculum", "nonfiction"].forEach(sec => {
+        const btn = document.getElementById(`ksec-btn-${sec}`);
+        if (btn) {
+          btn.classList.toggle("active", sec === section);
+          btn.setAttribute("aria-selected", String(sec === section));
+        }
+      });
+      const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      setText("ksec-curriculum-meta", `${mastery.length} Mastery pathways · ${explore.length} Explore subjects · staged learning`);
+      setText("ksec-nonfiction-meta", `Great Nonfiction (${books(great)}) · Recent 2024–2026 (${books(recent)}) · standalone books`);
+      setText("knowledge-section-title", section === "curriculum" ? "Polymath Knowledge Curriculum" : "Nonfiction Library");
+      setText("knowledge-section-desc", section === "curriculum"
+        ? `A structured programme for becoming broadly and deeply educated: ${mastery.length} Mastery pathways with five learning stages, plus ${explore.length} accessible Explore subjects of 5–10 books in ReadingAtlas order.`
+        : `Highly regarded books to read on their own terms: ${great.length} Great Nonfiction shelves of enduring classics and ${recent.length} yearly shelves of recent, prize- and critic-recognised titles.`);
+      setText("knowledge-section-note", section === "curriculum"
+        ? "Curriculum books are read in sequence to build a discipline. In each book's reading studio, the Synthesis tab asks curriculum questions: what problem the ideas solve, which models you can now use, and where they transfer to other fields."
+        : "Library books stand alone. In each book's reading studio, the Synthesis tab asks argument questions: what the author claims, how strong the evidence is, and what changed in your own thinking.");
+      const extras = document.getElementById("knowledge-curriculum-extras");
+      if (extras) extras.classList.toggle("hidden", section !== "curriculum");
+      const startHere = document.getElementById("polymath-start-here");
+      if (startHere && section === "curriculum" && typeof POLYMATH_ORIENTATION_BOOK !== "undefined") {
+        const b = WORK_BY_ID.get(POLYMATH_ORIENTATION_BOOK.workId) || POLYMATH_ORIENTATION_BOOK;
+        startHere.innerHTML = `
+          <div class="alx-elevated rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3 justify-between">
+            <div class="space-y-1">
+              <span class="text-[11px] font-mono-code uppercase alx-accent-text">Start Here · What is a polymath?</span>
+              <div class="font-serif-editorial text-lg font-bold leading-snug">${escapeHtml(b.title)}</div>
+              <div class="text-xs alx-text-muted">${escapeHtml(b.author)} · ${escapeHtml(b.year)}. The orientation read for the whole curriculum: six centuries of wide learners, and why specialisation crowded them out.</div>
+            </div>
+            <button type="button" onclick="openBookStudio('${escapeHtml(b.workId)}')" class="alx-btn-primary px-4 py-2 text-xs shrink-0">Open Reading Studio →</button>
+          </div>`;
+      }
+      return section;
+    }
+
     function renderKnowledge() {
-      const scaleFilter = (document.getElementById("poly-scale-filter") || {}).value || "ALL";
+      let scaleFilter = (document.getElementById("poly-scale-filter") || {}).value || "CURRICULUM";
+      syncKnowledgeSectionUI(scaleFilter);
+      scaleFilter = (document.getElementById("poly-scale-filter") || {}).value || scaleFilter;
       // Learning purposes are separate from academic domains. Editorial shelves are not disciplines.
       const domainFor = s => s.knowledgeDomain || s.cluster;
       const scope = DATA.polymath51.filter(s =>
         scaleFilter === "ALL" ||
+        (scaleFilter === "CURRICULUM" && (s.knowledgeLayer === "mastery" || s.knowledgeLayer === "world")) ||
+        (scaleFilter === "NONFICTION" && (s.knowledgeLayer === "great-nonfiction" || s.knowledgeLayer === "recent-nonfiction")) ||
         (scaleFilter === "DEEP" && s.knowledgeLayer === "mastery") ||
         (scaleFilter === "CORE" && s.knowledgeLayer === "world") ||
         (scaleFilter === "GREAT" && s.knowledgeLayer === "great-nonfiction") ||
         (scaleFilter === "RECENT" && s.knowledgeLayer === "recent-nonfiction")
       );
-      const domainFilterAvailable = scaleFilter === "DEEP" || scaleFilter === "CORE";
+      const domainFilterAvailable = scaleFilter === "DEEP" || scaleFilter === "CORE" || scaleFilter === "CURRICULUM";
       const clusters = domainFilterAvailable
         ? ["ALL", ...new Set(scope.map(domainFor))].sort((a,b)=>a === "ALL" ? -1 : b === "ALL" ? 1 : a.localeCompare(b,undefined,{numeric:true}))
         : ["ALL"];
@@ -3642,6 +3943,8 @@
 
       const filteredSubjects = DATA.polymath51.filter(s => {
         if (STATE.polyCluster !== "ALL" && domainFor(s) !== STATE.polyCluster) return false;
+        if (scaleFilter === "CURRICULUM" && s.knowledgeLayer !== "mastery" && s.knowledgeLayer !== "world") return false;
+        if (scaleFilter === "NONFICTION" && s.knowledgeLayer !== "great-nonfiction" && s.knowledgeLayer !== "recent-nonfiction") return false;
         if (scaleFilter === "DEEP" && s.knowledgeLayer !== "mastery") return false;
         if (scaleFilter === "CORE" && s.knowledgeLayer !== "world") return false;
         if (scaleFilter === "GREAT" && s.knowledgeLayer !== "great-nonfiction") return false;
@@ -4023,6 +4326,86 @@
     /* ========================================================================
        BOOK DETAIL & PERSONAL READING STUDIO MODAL (#book/<workId>)
        ======================================================================== */
+    /* Synthesis prompt sets. The three answers are always stored as summary.thesis,
+       summary.takeaways and summary.reflection, so saved work and backups stay compatible;
+       only the questions change with the kind of book. */
+    const SYNTHESIS_PROMPT_SETS = {
+      curriculum: {
+        badge: "Polymath Curriculum Prompts",
+        heading: "Polymath Synthesis",
+        intro: "For curriculum books, synthesis means fitting the book into a discipline and carrying its ideas into other fields. Auto-saves as you type.",
+        fields: [
+          ["1. The Big Idea & the Problem It Solves",
+           "Explain it so a curious twelve-year-old could follow: what question does this book (or field) answer, why did people need an answer, and what did they believe before?"],
+          ["2. Models, Methods & First Principles: Can You Use Them?",
+           "Which models, methods or first principles did you gain? Teach one in a few lines, name a problem you can now solve or see differently, and say where the model breaks down."],
+          ["3. Cross-Domain Transfer & Your Next Question",
+           "Where does this idea reappear in a completely different field (biology and markets, physics and design, philosophy and product)? Which other curriculum subject does it support or contradict? What open question do you carry into the next book?"]
+        ]
+      },
+      nonfiction: {
+        badge: "Nonfiction Argument Prompts",
+        heading: "Nonfiction Synthesis",
+        intro: "For standalone nonfiction, synthesis means testing the author's argument and deciding what it changes for you. Auto-saves as you type.",
+        fields: [
+          ["1. The Thesis & Its Strongest Evidence",
+           "What is the author arguing, in one sentence? Which two or three pieces of evidence, data or stories carry the most weight?"],
+          ["2. Steelman, Weak Points & Missing Voices",
+           "Where is the argument weakest: selective data, overreach, dated research, an unexamined assumption? What would a well-informed critic say, and whose perspective is missing?"],
+          ["3. What Changed in Your Thinking",
+           "Which belief did this book confirm, complicate or overturn? What will you now do, notice or decide differently? The one sentence you would tell a friend."]
+        ]
+      },
+      general: {
+        badge: "General Prompts",
+        heading: "Personal Synthesis Summary",
+        intro: "Distill the book's thesis, structure, and personal resonance in your own words. Auto-saves as you type.",
+        fields: [
+          ["1. Core Thesis, Central Question & Emotional Heart",
+           "What is the central argument, dramatic conflict, or aesthetic achievement of this work?"],
+          ["2. Key Takeaways, Structural Architecture & Mental Models",
+           "How does the author build the narrative or proof? Which concepts deserve permanent retention?"],
+          ["3. Personal Reflection, Critique & Cross-Book Dialogue",
+           "Where do you agree or disagree? Which other books or disciplines converse with this text?"]
+        ]
+      }
+    };
+
+    /* Choose the prompt set: the Knowledge section it was opened from wins; otherwise curriculum
+       membership comes first, then nonfiction shelves and essays, then general prompts. */
+    function synthesisModeFor(b) {
+      const memberships = Array.isArray(b.collections) ? b.collections : [];
+      const curriculumLayers = ["mastery", "world", "curriculum-orientation"];
+      const nonfictionLayers = ["great-nonfiction", "recent-nonfiction"];
+      if (STATE.routeMain === "knowledge") {
+        // A book listed in both sections follows the section it was opened from.
+        const scale = (document.getElementById("poly-scale-filter") || {}).value || "CURRICULUM";
+        const section = knowledgeSectionFor(scale);
+        const layers = section === "nonfiction" ? nonfictionLayers : curriculumLayers;
+        if (memberships.some(m => layers.includes(m.knowledgeLayer))) return section;
+      }
+      if (memberships.some(m => curriculumLayers.includes(m.knowledgeLayer))) return "curriculum";
+      if (memberships.some(m => nonfictionLayers.includes(m.knowledgeLayer))) return "nonfiction";
+      if (memberships.some(m => (m.collectionId === "non-novel" && !/poe(m|try)/i.test(m.subLabel || ""))
+        || (m.collectionId === "india-canon" && /non-?fiction/i.test(m.subLabel || "")))) return "nonfiction";
+      return "general";
+    }
+
+    function applySynthesisPrompts(mode) {
+      const set = SYNTHESIS_PROMPT_SETS[mode] || SYNTHESIS_PROMPT_SETS.general;
+      const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      setText("studio-sum-heading", set.heading);
+      setText("studio-sum-intro", set.intro);
+      setText("studio-sum-mode", set.badge);
+      ["studio-sum-thesis", "studio-sum-takeaways", "studio-sum-reflection"].forEach((id, i) => {
+        const label = document.querySelector(`label[for="${id}"]`);
+        const area = document.getElementById(id);
+        if (label) label.textContent = set.fields[i][0];
+        if (area) area.placeholder = set.fields[i][1];
+      });
+      STATE.activeSynthesisMode = mode;
+    }
+
     function openBookStudio(workId, updateHash = true, initialTab = "overview") {
       const b = WORK_BY_ID.get(workId) || STATE.userLibrary[workId];
       if (!b) return;
@@ -4061,13 +4444,13 @@
           <span class="text-xs font-mono-code uppercase alx-accent-text">Editorial Significance &amp; Why Read It</span>
           <p class="text-sm alx-text-primary leading-relaxed">${escapeHtml(b.note || b.why || b.concept || "Part of the Alexandria curated library.")}</p>
           ${b.disambiguationNote ? `<div class="text-xs alx-subtle p-2.5 rounded-lg alx-text-muted"><strong>Bibliographic Disambiguation:</strong> ${escapeHtml(b.disambiguationNote)}</div>` : ""}
-          ${b.stage ? `<div class="text-xs alx-accent-text font-medium">Polymath Curriculum Stage: ${escapeHtml(b.stage)} (${escapeHtml(b.stageRole || "")})</div>` : ""}
+          ${b.stage ? `<div class="text-xs alx-accent-text font-medium">${synthesisModeFor(b) === "curriculum" ? "Polymath Curriculum Stage" : "Suggested Reading Stage"}: ${escapeHtml(b.stage)} (${escapeHtml(b.stageRole || "")})</div>` : ""}
           ${b.sfThemes ? `<div class="flex flex-wrap gap-1.5 pt-1">${b.sfThemes.map(t => `<span class="alx-badge">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           ${directLinkBtn}
           ${authorBtn}
-          <button type="button" onclick="switchStudioTab('summary')" class="alx-btn-secondary px-3 py-1.5 text-xs">Write Personal Synthesis Summary</button>
+          <button type="button" onclick="switchStudioTab('summary')" class="alx-btn-secondary px-3 py-1.5 text-xs">Write ${escapeHtml((SYNTHESIS_PROMPT_SETS[synthesisModeFor(b)] || SYNTHESIS_PROMPT_SETS.general).heading)}</button>
           <button type="button" onclick="switchStudioTab('notes')" class="alx-btn-secondary px-3 py-1.5 text-xs">+ Add Important Note / Mental Model</button>
         </div>
       `;
@@ -4095,7 +4478,8 @@
       document.getElementById("studio-date-finished").value = uRec ? (uRec.dateFinished || "") : "";
       document.getElementById("studio-personal-tags").value = uRec ? (uRec.personalTags || "") : "";
 
-      // Populate Tab 4: Personal Synthesis Summary
+      // Populate Tab 4: Personal Synthesis Summary (questions depend on curriculum vs. nonfiction)
+      applySynthesisPrompts(synthesisModeFor(b));
       document.getElementById("studio-sum-thesis").value = uRec && uRec.summary ? (uRec.summary.thesis || "") : "";
       document.getElementById("studio-sum-takeaways").value = uRec && uRec.summary ? (uRec.summary.takeaways || "") : "";
       document.getElementById("studio-sum-reflection").value = uRec && uRec.summary ? (uRec.summary.reflection || "") : "";
@@ -4540,6 +4924,7 @@
             Object.entries(parsed.userLibrary).forEach(([k, v]) => {
               STATE.userLibrary[k] = v;
             });
+            migrateAliasedUserRecords();
             if (Array.isArray(parsed.customBooks)) {
               parsed.customBooks.forEach(cb => {
                 if (!STATE.customBooks.some(x => x.workId === cb.workId)) {

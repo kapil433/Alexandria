@@ -23,9 +23,9 @@ assert.ok(source.subjects.every(s=>s.books.length>=5&&s.books.length<=10));
 const categories=['mastery','world','great-nonfiction','recent-nonfiction'];
 const groups=Object.fromEntries(categories.map(x=>[x,D.polymath51.filter(s=>s.knowledgeLayer===x)]));
 assert.deepEqual(categories.map(x=>groups[x].length),[9,23,8,3]);
-assert.deepEqual(categories.map(x=>groups[x].reduce((n,s)=>n+s.books.length,0)),[278,208,250,100]);
+assert.deepEqual(categories.map(x=>groups[x].reduce((n,s)=>n+s.books.length,0)),[264,208,249,100]);
 assert.equal(D.polymath51.length,43);
-assert.equal(D.polymath51.reduce((n,s)=>n+s.books.length,0),836);
+assert.equal(D.polymath51.reduce((n,s)=>n+s.books.length,0),821);
 assert.equal(D.authors100.length,102);
 assert.equal(D.legacyExploreSubjectArchive.length,55,'Previous Explore subjects should remain archived');
 for(let i=0;i<23;i++){
@@ -37,8 +37,9 @@ for(let i=0;i<23;i++){
  const origin=source.sourceCatalogue.books.filter(b=>b.domain===ref.sourceCode);
  for(let k=0;k<here.books.length;k++){
   const b=here.books[k],expected=ref.books[k];
-  assert.equal(b.title,expected.title);
-  assert.equal(b.author,expected.author);
+  // Merged duplicates display one canonical title; the source wording is kept in sourceTitle/sourceAuthor.
+  assert.equal(b.sourceTitle ?? b.title,expected.title);
+  assert.equal(b.sourceAuthor ?? b.author,expected.author);
   assert.equal(b.why,expected.why);
   assert.equal(b.bridge,expected.bridge);
   assert.equal(b.sourcePosition,expected.sourcePosition);
@@ -46,8 +47,8 @@ for(let i=0;i<23;i++){
   if(i<22) {
     const p=origin.find(x=>x.num===b.sourcePosition);
     assert.ok(p,'A selected work must exist at its original source position');
-    assert.equal(p.title,b.title);
-    assert.equal(p.author,b.author);
+    assert.equal(p.title,b.sourceTitle ?? b.title);
+    assert.equal(p.author,b.sourceAuthor ?? b.author);
     assert.equal(p.why,b.why);
     assert.equal(p.bridge,b.bridge);
   }
@@ -56,10 +57,11 @@ for(let i=0;i<23;i++){
 }
 assert.equal(groups.world[22].subject,'Taste, Comedy, Color & Everyday Aesthetics');
 assert.equal(groups.world[22].books.length,10);
-for(const [layer,count] of [['great-nonfiction',250],['recent-nonfiction',100]]){
+// The Invention of Nature is deliberately shelved under both Big Ideas and Life, Earth & Environment.
+for(const [layer,count,distinct] of [['great-nonfiction',249,248],['recent-nonfiction',100,100]]){
  const books=groups[layer].flatMap(s=>s.books);
  assert.equal(books.length,count);
- assert.equal(new Set(books.map(b=>b.workId)).size,count);
+ assert.equal(new Set(books.map(b=>b.workId)).size,distinct);
 }
 assert.ok(groups.mastery.some(s=>s.id==='rhetoric-writing-craft'));
 assert.ok(groups.mastery.some(s=>s.id==='entrepreneurship-venture'));
@@ -73,8 +75,8 @@ const all=[
  ...D.world100.flatMap(s=>s.books),...D.short250,...D.gems350,...D.nonNovel500,
  ...D.india150,...D.scifi100,...D.polymath51.flatMap(s=>s.books)
 ];
-assert.equal(all.length,2984);
-assert.equal(new Set(all.map(x=>x.workId)).size,2789);
+assert.equal(all.length,2952);
+assert.equal(new Set(all.map(x=>x.workId)).size,2724);
 assert.ok(html.includes('activeSubj.knowledgeLayer === "world" ? \`')||html.includes('activeSubj.knowledgeLayer === "world" ? `'));
 assert.ok(html.includes('Why it connects:'));
-console.log('PASS: 23 ordered Explore subjects / 208 books; nine Mastery, Great and Recent counts unchanged; 102 author guides');
+console.log('PASS: 23 ordered Explore subjects / 208 books; Mastery 264, Great 249, Recent 100 after duplicate merge; 102 author guides');
