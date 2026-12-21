@@ -39,11 +39,10 @@ for(const [id,count,domain] of [
  assert.equal(new Set(match.books.map(b=>b.workId)).size,count);
 }
 assert.equal(new Set(layers.world.map(s=>s.knowledgeDomain)).size,4);
-assert.ok(html.includes('id="poly-scale-filter" onchange="setKnowledgeLayerFilter(this.value)"'));
-assert.ok(html.includes('if (!clusters.includes(STATE.polyCluster)) STATE.polyCluster = "ALL"'));
-assert.ok(html.includes('STATE.routeKnowledgeLayer !== subDest'));
-assert.ok(html.includes('stageSelect.value = "ALL"'));
-assert.ok(html.includes('search.value = ""'));
+for(const id of ['ksec-btn-curriculum','ksec-btn-nonfiction','knowledge-collection-nav','knowledge-breadcrumb',
+  'knowledge-workspace','knowledge-search-scope','poly-stage-filter','poly-subject-list','poly-active-subject-panel']){
+  assert.ok(html.includes(`id="${id}"`),`Missing Knowledge navigation control: ${id}`);
+}
 const all=[...original.world100.flatMap(s=>s.books),...original.short250,...original.gems350,
  ...original.nonNovel500,...original.india150,...original.scifi100,...sub.flatMap(s=>s.books)];
 assert.equal(all.length,3060);

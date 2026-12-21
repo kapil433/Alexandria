@@ -291,6 +291,8 @@
       align-items: center;
       gap: 0.4rem;
       border: 1px solid transparent;
+      background: transparent;
+      font-family: inherit;
       cursor: pointer;
     }
     .alx-nav-btn:hover {
@@ -542,6 +544,212 @@
     .opacity-50 { opacity: .5; }
     .text-\[var\(--text-primary\)\] { color: var(--text-primary); }
     .group:hover .group-hover\:translate-x-0\.5 { transform: translateX(2px); }
+
+    /* Keep the header and explorer directory sticky without creating a horizontal scroll container. */
+    @supports (overflow: clip) { html, body { overflow-x: clip; } }
+
+    /* Header navigation must remain visible with the bundled offline display utilities. */
+    .alx-primary-nav-desktop { display: none; }
+    .alx-primary-nav-mobile { display: flex; }
+    @media (min-width: 640px) {
+      header .hidden.sm\:inline { display: inline !important; }
+      header .hidden.sm\:inline-flex { display: inline-flex !important; }
+    }
+    @media (min-width: 768px) {
+      header .hidden.md\:block { display: block !important; }
+    }
+    @media (min-width: 1024px) {
+      .alx-primary-nav-desktop { display: flex; }
+      .alx-primary-nav-mobile { display: none; }
+    }
+    @media (min-width: 1200px) {
+      header .hidden.lg\:inline { display: inline !important; }
+      header .hidden.lg\:inline-block { display: inline-block !important; }
+    }
+    @media (min-width: 1440px) {
+      header .hidden.xl\:inline-block { display: inline-block !important; }
+    }
+    @media (min-width: 1024px) and (max-width: 1199px) {
+      .alx-primary-nav-desktop .alx-nav-btn { padding: .4rem .6rem; }
+      header #btn-global-search span { display: none !important; }
+    }
+
+    /* Knowledge Explorer — uses the same Alexandria palette, serif headings and card primitives. */
+    .k-explorer { --k-gap: 1.25rem; }
+    .k-explorer-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; }
+    .k-explorer-title { margin: 0; font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 700; line-height: 1.12; letter-spacing: -.025em; }
+    .k-explorer-desc { margin: .35rem 0 0; font-size: .87rem; line-height: 1.55; color: var(--text-secondary); max-width: 55rem; }
+    .k-explorer-count { flex-shrink: 0; white-space: nowrap; }
+    .k-label-narrow { display: none; }
+    .k-mode-tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .65rem; margin-bottom: 1.2rem; }
+    .k-mode-tabs .alx-ksec-tab { display: grid; grid-template-columns: 1fr auto; gap: .16rem .75rem; align-items: baseline; padding: .9rem 1.1rem; background: var(--bg-surface); }
+    .k-mode-tabs .alx-ksec-tab.active { background: var(--bg-elevated); }
+    .k-mode-title { font-weight: 700; font-size: clamp(1.1rem, 2.5vw, 1.45rem); line-height: 1.15; color: var(--text-primary); }
+    .k-mode-intent { color: var(--accent-primary); font-size: .7rem; font-weight: 600; text-align: right; }
+    .k-mode-meta { grid-column: 1 / -1; font-size: .75rem; color: var(--text-muted); }
+    .k-explorer-main { border-radius: 1rem; padding: clamp(.85rem, 2vw, 1.4rem); min-width: 0; }
+    .k-collection-nav { display: flex; gap: .4rem; flex-wrap: wrap; padding-bottom: .9rem; border-bottom: 1px solid var(--border-subtle); }
+    .k-collection-tab { border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-secondary); border-radius: .5rem; padding: .55rem .8rem; font: inherit; font-size: .8rem; font-weight: 600; line-height: 1.35; cursor: pointer; text-align: left; }
+    .k-collection-tab:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .k-collection-tab[aria-current="page"], .k-collection-tab[aria-current="true"], .k-collection-tab.active { background: var(--accent-primary); color: var(--accent-primary-fg); border-color: var(--accent-primary); }
+    .k-toolbar { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .9rem; }
+    .k-search-box { position: relative; flex: 1 1 19rem; min-width: 0; }
+    .k-search-box .alx-input { display: block; width: 100%; padding-left: 2.3rem; padding-right: 2.3rem; min-height: 2.5rem; }
+    .k-search-box input::-webkit-search-cancel-button { display: none; }
+    .k-search-icon { position: absolute; width: 1rem; height: 1rem; left: .85rem; top: calc(50% - .5rem); color: var(--accent-primary); pointer-events: none; }
+    .k-search-clear { position: absolute; right: .45rem; top: calc(50% - .9rem); min-width: 1.8rem; height: 1.8rem; border: 0; border-radius: .35rem; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 1.3rem; line-height: 1; }
+    .k-search-clear:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .k-toolbar select { font: inherit; font-size: .79rem; max-width: 100%; min-height: 2.5rem; }
+    .k-filter-summary:not(:empty) { margin-top: .6rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+    .k-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--text-muted); font-size: .76rem; line-height: 1.4; padding: .9rem 0; min-width: 0; }
+    .k-breadcrumb:empty { display: none; }
+    .k-breadcrumb button, .k-breadcrumb-item { color: var(--text-secondary); border: 0; padding: .1rem 0; font: inherit; background: transparent; text-align: left; }
+    .k-breadcrumb button { cursor: pointer; }
+    .k-breadcrumb button:hover { color: var(--accent-primary); text-decoration: underline; }
+    .k-breadcrumb [aria-current] { color: var(--text-primary); font-weight: 600; }
+    .k-curriculum-extras { display: grid; gap: .6rem; margin: 0 0 1rem; }
+    .k-curriculum-extras.hidden { display: none; }
+    .k-orientation-link { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+    .k-workspace { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: var(--k-gap); align-items: start; }
+    .k-sidebar { position: sticky; top: 5.2rem; border: 1px solid var(--border-subtle); border-radius: .8rem; overflow: hidden; background: var(--bg-elevated); min-width: 0; }
+    .k-sidebar-header { padding: .85rem .9rem; border-bottom: 1px solid var(--border-subtle); }
+    .k-sidebar-header h2 { margin: 0; color: var(--text-muted); font-size: .79rem; font-weight: 600; }
+    .k-directory { max-height: min(690px, calc(100vh - 11rem)); overflow-y: auto; overscroll-behavior: contain; padding: .5rem; display: grid; gap: .35rem; align-content: start; scrollbar-gutter: stable; }
+    .k-directory-group { border-bottom: 1px solid var(--border-subtle); padding-bottom: .4rem; min-width: 0; }
+    .k-directory-group:last-child { border-bottom: 0; }
+    .k-directory-summary { font-weight: 600; font-size: .77rem; color: var(--text-primary); line-height: 1.45; padding: .6rem .5rem; list-style: none; display: flex; align-items: start; gap: .45rem; cursor: pointer; border-radius: .45rem; }
+    .k-directory-summary::-webkit-details-marker { display: none; }
+    .k-directory-summary::before { content: '›'; color: var(--accent-primary); font-size: 1rem; line-height: 1; margin-top: .1rem; flex-shrink: 0; transition: transform .15s; }
+    .k-directory-group[open] > .k-directory-summary::before { transform: rotate(90deg); }
+    .k-directory-summary:hover { background: var(--bg-surface); }
+    .k-directory-summary > .k-subject-count { margin-left: auto; }
+    .k-directory-domain .k-directory-summary { font-weight: 500; font-size: .75rem; color: var(--text-secondary); }
+    .k-directory-items { display: grid; gap: .15rem; padding: 0 .15rem .15rem .8rem; min-width: 0; }
+    .k-subject-link { scroll-margin-top: 8rem; display: flex; align-items: start; justify-content: space-between; gap: .5rem; width: 100%; text-align: left; border: 1px solid transparent; background: transparent; color: var(--text-secondary); border-radius: .5rem; font: inherit; font-size: .81rem; line-height: 1.35; padding: .52rem .6rem; cursor: pointer; }
+    .k-subject-link:hover { background: var(--bg-surface); color: var(--text-primary); }
+    .k-subject-link[aria-current="page"], .k-subject-link[aria-current="true"], .k-subject-link.active { border-color: var(--border-strong); background: var(--bg-surface); color: var(--text-primary); box-shadow: inset 3px 0 0 var(--accent-primary); font-weight: 600; }
+    .k-subject-name { min-width: 0; overflow-wrap: anywhere; }
+    .k-subject-count { color: var(--text-muted); font-size: .7rem; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    .k-reading-area, .k-reading-panel { min-width: 0; }
+    .k-reading-panel { display: grid; gap: 1.15rem; align-content: start; }
+    .k-reading-panel:focus { outline: none; }
+    .k-mobile-back { display: none; }
+    .k-mobile-back[data-return-search="true"] { display: inline-flex; padding: .5rem .7rem; margin-bottom: .75rem; font-size: .8rem; }
+    .k-mobile-back[hidden] { display: none; }
+    .k-panel-header { padding: 0 0 1.1rem; border-bottom: 1px solid var(--border-subtle); display: grid; gap: .55rem; }
+    .k-panel-header h2 { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.75rem, 3vw, 2.45rem); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    .k-panel-header p { margin: 0; color: var(--text-secondary); font-size: .88rem; line-height: 1.6; max-width: 72ch; }
+    .k-panel-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .6rem; font-size: .75rem; color: var(--text-muted); }
+    .k-panel-header .k-subject-context { max-width: none; }
+    .k-subject-context { font-size: .8rem; line-height: 1.6; color: var(--text-secondary); padding: .75rem .9rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: .6rem; }
+    .k-progress { display: block; max-width: 24rem; width: 100%; height: .45rem; accent-color: var(--accent-emerald); border: 0; border-radius: 1rem; overflow: hidden; background: var(--bg-subtle); }
+    .k-progress::-webkit-progress-bar { background: var(--bg-subtle); }
+    .k-progress::-webkit-progress-value { background: var(--accent-emerald); }
+    .k-progress::-moz-progress-bar { background: var(--accent-emerald); }
+    .k-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: .75rem; }
+    .k-overview-card { display: flex; flex-direction: column; gap: .4rem; text-align: left; border: 1px solid var(--border-subtle); border-radius: .75rem; padding: 1rem; background: var(--bg-elevated); color: var(--text-primary); font: inherit; cursor: pointer; min-width: 0; }
+    .k-overview-card:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .k-card-count { color: var(--accent-primary); font-size: .72rem; font-weight: 600; }
+    .k-card-title { font: 700 1.35rem/1.2 'Cormorant Garamond', Georgia, serif; color: var(--text-primary); }
+    .k-card-desc { color: var(--text-secondary); font-size: .8rem; line-height: 1.55; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .k-card-action { margin-top: auto; font-size: .75rem; font-weight: 600; padding-top: .25rem; }
+    .k-tab-count { margin-left: .3rem; font-size: .7rem; opacity: .8; font-variant-numeric: tabular-nums; }
+    .k-author-link { padding: 0; background: transparent; border: 0; font: inherit; text-decoration: underline dotted; cursor: pointer; }
+    .k-stage-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 115px), 1fr)); gap: .45rem; }
+    .k-stage-button { display: flex; flex-direction: column; align-items: start; justify-content: center; gap: .12rem; padding: .65rem; min-height: 3rem; border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-secondary); border-radius: .5rem; font: inherit; font-size: .76rem; font-weight: 600; text-align: left; line-height: 1.3; cursor: pointer; }
+    .k-stage-button:hover, .k-stage-button[aria-current], .k-stage-button.active, .k-stage-button[aria-pressed="true"] { border-color: var(--border-strong); color: var(--accent-primary); }
+    .k-stage-group { display: grid; gap: .7rem; scroll-margin-top: 5.4rem; }
+    .k-stage-heading { margin: 0; padding: .5rem 0; border-bottom: 1px solid var(--border-subtle); color: var(--accent-primary); display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+    .k-stage-heading h3 { margin: 0; font: 700 1.4rem/1.3 'Cormorant Garamond', Georgia, serif; }
+    .k-stage-heading > span { font: 500 .75rem/1.3 'Inter', sans-serif; color: var(--text-muted); }
+    .k-book-list { display: grid; gap: .65rem; }
+    .k-book-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; align-items: stretch; }
+    .k-book { display: flex; flex-direction: column; min-width: 0; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: .75rem; padding: .95rem 1rem; gap: .65rem; }
+    .k-book:hover { border-color: var(--border-strong); }
+    .k-book-pair .k-book { border-top: 3px solid var(--accent-primary); padding: 1rem; }
+    .k-book-pair .k-book:nth-child(2) { border-top-color: var(--accent-secondary); }
+    .k-book-main { display: grid; gap: .35rem; min-width: 0; }
+    .k-book-kicker { color: var(--accent-primary); font-size: .72rem; line-height: 1.35; font-weight: 600; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+    .k-book-number { font-family: 'JetBrains Mono', monospace; color: var(--accent-primary); font-size: .76rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .k-book-title { margin: 0; font-size: clamp(1.2rem, 2vw, 1.45rem); line-height: 1.25; font-family: 'Cormorant Garamond', Georgia, serif; color: var(--text-primary); font-weight: 700; overflow-wrap: anywhere; }
+    .k-book-byline { color: var(--text-secondary); font-size: .81rem; line-height: 1.4; margin: 0; }
+    .k-book-byline .alx-badge { margin-left: .35rem; }
+    .k-book-status { color: var(--accent-emerald); font-size: .72rem; font-weight: 600; }
+    .k-book-description { color: var(--text-secondary); font-size: .82rem; line-height: 1.63; margin: .25rem 0 0; overflow-wrap: anywhere; }
+    .k-book-list .k-book-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .k-book-list .k-book-main:has(.k-book-details[open]) .k-book-description,
+    .k-book-list .k-book-main:not(:has(.k-book-details)) .k-book-description { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .k-book-details { border-top: 1px solid var(--border-subtle); padding-top: .45rem; font-size: .78rem; color: var(--text-secondary); }
+    .k-book-details summary { color: var(--accent-primary); cursor: pointer; font-size: .76rem; font-weight: 600; padding: .2rem 0; }
+    .k-book-details[open] { margin-bottom: .2rem; }
+    .k-book-detail-body { display: grid; gap: .65rem; padding: .6rem .7rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: .45rem; line-height: 1.55; }
+    .k-book-detail-row { display: grid; gap: .12rem; margin: 0; overflow-wrap: anywhere; }
+    .k-book-detail-row strong { color: var(--text-primary); }
+    .k-book-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
+    .k-book-actions button, .k-book-actions a { font: inherit; font-size: .75rem; padding: .5rem .7rem; min-height: 2.25rem; text-align: center; }
+    .k-search-results { display: grid; gap: .9rem; }
+    .k-search-group { border-bottom: 1px solid var(--border-subtle); padding-bottom: .75rem; display: grid; gap: .5rem; }
+    .k-search-group h3 { margin: .15rem 0 .25rem; color: var(--accent-primary); font: 700 1.45rem/1.25 'Cormorant Garamond', Georgia, serif; }
+    .k-search-subject { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: .65rem; padding: .65rem .8rem; min-width: 0; }
+    .k-search-subject > summary { display: flex; justify-content: space-between; align-items: start; gap: .5rem; list-style: none; cursor: pointer; color: var(--text-primary); font: 700 1.15rem/1.3 'Cormorant Garamond', Georgia, serif; }
+    .k-search-subject > summary::-webkit-details-marker { display: none; }
+    .k-search-subject > summary::before { content: '›'; color: var(--accent-primary); flex-shrink: 0; }
+    .k-search-subject[open] > summary::before { transform: rotate(90deg); }
+    .k-search-subject > summary > span:first-of-type { flex: 1; }
+    .k-search-subject > summary:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    .k-search-subject-link { background: transparent; border: 0; padding: .5rem 0 .4rem; cursor: pointer; font: 600 .75rem/1.4 'Inter', sans-serif; text-align: left; }
+    .k-search-book { border: 0; border-top: 1px solid var(--border-subtle); background: transparent; color: var(--text-primary); text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 8rem) auto; align-items: center; gap: .6rem; padding: .7rem .1rem; width: 100%; font: inherit; font-size: .84rem; cursor: pointer; }
+    .k-search-book:hover { color: var(--accent-primary); }
+    .k-search-book > span:first-child { display: grid; gap: .25rem; min-width: 0; overflow-wrap: anywhere; }
+    .k-search-book-role { color: var(--text-muted); font-size: .72rem; line-height: 1.4; }
+    .k-search-book-role small { display: block; color: var(--accent-secondary); }
+    .k-search-highlight { background: var(--badge-bg); color: var(--accent-primary); border-radius: .15rem; padding: 0 .08rem; }
+    .k-empty { color: var(--text-muted); font-size: .85rem; line-height: 1.6; text-align: center; padding: 1.3rem .6rem; }
+    .k-explorer-note { color: var(--text-muted); border-top: 1px solid var(--border-subtle); margin: 1.15rem 0 0; padding: .85rem 0 0; font-size: .74rem; line-height: 1.55; }
+    .k-directory-summary:focus-visible, .k-book-details summary:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    @media (max-width: 900px) {
+      .k-explorer-header { align-items: start; flex-direction: column; gap: .6rem; }
+      .k-explorer-count { white-space: normal; }
+      .k-workspace { display: flex; flex-direction: column; gap: 1rem; }
+      .k-sidebar, .k-reading-area { width: 100%; }
+      .k-sidebar { position: static; order: 2; }
+      .k-directory { max-height: none; overflow: visible; scrollbar-gutter: auto; }
+      .k-reading-area { order: 1; }
+      .k-workspace[data-mobile-view="subject"] .k-sidebar { display: none; }
+      .k-workspace[data-mobile-view="subject"] .k-mobile-back:not([hidden]) { display: inline-flex; padding: .5rem .7rem; margin-bottom: .75rem; font-size: .8rem; }
+      .k-workspace[data-mobile-view="browse"][data-has-subject="true"][data-searching="false"] .k-reading-area { display: none; }
+      .k-workspace[data-searching="true"] .k-sidebar { display: none; }
+      .k-stage-group { scroll-margin-top: 7rem; }
+    }
+    @media (max-width: 600px) {
+      .k-mode-tabs { gap: .45rem; margin-bottom: .75rem; }
+      .k-mode-tabs .alx-ksec-tab { grid-template-columns: 1fr; padding: .7rem .65rem; gap: .25rem; }
+      .k-mode-title { font-size: 1.12rem; }
+      .k-label-wide { display: none; }
+      .k-label-narrow { display: inline; }
+      #view-knowledge:has(#knowledge-workspace[data-mobile-view="subject"][data-has-subject="true"]) .k-explorer-title { font-size: 1.55rem; }
+      #view-knowledge:has(#knowledge-workspace[data-mobile-view="subject"][data-has-subject="true"]) .k-explorer-header { margin-bottom: .6rem; }
+      #view-knowledge:has(#knowledge-workspace[data-mobile-view="subject"][data-has-subject="true"]) .k-explorer-desc,
+      #view-knowledge:has(#knowledge-workspace[data-mobile-view="subject"][data-has-subject="true"]) .k-explorer-count,
+      #view-knowledge:has(#knowledge-workspace[data-mobile-view="subject"][data-has-subject="true"]) .k-mode-meta { display: none; }
+      .k-mode-intent { text-align: left; }
+      .k-mode-meta { font-size: .68rem; line-height: 1.3; }
+      .k-explorer-main { padding: .7rem; }
+      .k-collection-nav { gap: .3rem; }
+      .k-collection-tab { padding: .5rem .55rem; font-size: .74rem; flex: 1 1 auto; text-align: center; }
+      .k-toolbar { gap: .35rem; }
+      .k-search-box { flex: 1 1 100%; }
+      .k-toolbar select { flex: 1 1 130px; }
+      #view-knowledge:has(#knowledge-workspace[data-mobile-view="subject"][data-has-subject="true"]) .k-search-box { flex: 1 1 140px; }
+      #view-knowledge:has(#knowledge-workspace[data-mobile-view="subject"][data-has-subject="true"]) .k-search-scope { flex: 0 1 126px; }
+      .k-book-pair { grid-template-columns: minmax(0, 1fr); }
+      .k-search-book { grid-template-columns: minmax(0,1fr) auto; }
+      .k-search-book-role { grid-row: 2; grid-column: 1; }
+      .k-search-book > span:last-child { grid-column: 2; grid-row: 1 / 3; }
+      .k-book-actions button, .k-book-actions a { min-height: 2.5rem; }
+      .k-subject-link { padding: .65rem .6rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   </style>
 </head>
@@ -572,7 +780,7 @@
       </div>
 
       <!-- 4 Primary Navigation Destinations (Desktop & Tablet) -->
-      <nav class="hidden md:flex items-center gap-1 p-1 rounded-xl alx-subtle" aria-label="Primary Navigation">
+      <nav class="alx-primary-nav-desktop items-center gap-1 p-1 rounded-xl alx-subtle" aria-label="Primary Navigation">
         <button type="button" id="nav-discover" onclick="navigateTo('discover')" class="alx-nav-btn active">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
           <span>Discover</span>
@@ -618,7 +826,7 @@
     </div>
 
     <!-- Mobile Primary Navigation Bar (visible < md so 360px/390px viewports never clip) -->
-    <div class="md:hidden border-t border-[var(--border-subtle)] px-2 py-1.5 flex items-center justify-around gap-1 bg-[var(--bg-surface)]">
+    <div class="alx-primary-nav-mobile border-t border-[var(--border-subtle)] px-2 py-1.5 items-center justify-around gap-1 bg-[var(--bg-surface)]">
       <button type="button" id="mnav-discover" onclick="navigateTo('discover')" class="alx-nav-btn flex-1 justify-center py-1.5 text-xs active">Discover</button>
       <button type="button" id="mnav-literature" onclick="navigateTo('literature')" class="alx-nav-btn flex-1 justify-center py-1.5 text-xs">Literature</button>
       <button type="button" id="mnav-knowledge" onclick="navigateTo('knowledge')" class="alx-nav-btn flex-1 justify-center py-1.5 text-xs">Knowledge</button>
@@ -1047,62 +1255,74 @@
     <!-- ======================================================================
          3. KNOWLEDGE & NONFICTION EXPLORER (#knowledge/*)
          ====================================================================== -->
-    <section id="view-knowledge" class="hidden space-y-6">
-      <!-- Knowledge curriculum and nonfiction library sections -->
-      <div class="alx-surface rounded-2xl p-2 grid grid-cols-1 sm:grid-cols-2 gap-2" role="tablist" aria-label="Knowledge sections">
-        <button type="button" id="ksec-btn-curriculum" role="tab" aria-selected="true" aria-controls="knowledge-main-panel" onclick="setKnowledgeSection('curriculum')" class="alx-ksec-tab active">
-          <span class="text-[11px] font-mono-code uppercase alx-accent-text">Section I · Learn a discipline</span>
-          <span class="font-serif-editorial text-lg sm:text-xl font-bold">Polymath Knowledge Curriculum</span>
-          <span class="text-xs alx-text-muted" id="ksec-curriculum-meta">Mastery pathways and Explore subjects, read in stages</span>
+    <section id="view-knowledge" class="hidden k-explorer">
+      <div class="k-explorer-header">
+        <div>
+          <h1 class="font-serif-editorial k-explorer-title" id="knowledge-section-title">Knowledge Explorer</h1>
+          <p class="k-explorer-desc" id="knowledge-section-desc">Explore disciplines, curated nonfiction and reading recommendations.</p>
+        </div>
+        <span class="alx-badge k-explorer-count" id="knowledge-count-badge" aria-live="polite">97 Subjects · 929 Book Placements</span>
+      </div>
+
+      <div class="k-mode-tabs" role="tablist" aria-label="Knowledge sections">
+        <button type="button" id="ksec-btn-curriculum" role="tab" aria-label="Polymath Knowledge Curriculum — Learn a discipline" aria-selected="true" aria-controls="knowledge-main-panel" onclick="setKnowledgeSection('curriculum')" class="alx-ksec-tab active">
+          <span class="font-serif-editorial k-mode-title"><span class="k-label-wide">Polymath Knowledge Curriculum</span><span class="k-label-narrow" aria-hidden="true">Polymath Curriculum</span></span>
+          <span class="k-mode-intent">Learn a discipline</span>
+          <span class="k-mode-meta" id="ksec-curriculum-meta">Mastery pathways and Explore subjects</span>
         </button>
-        <button type="button" id="ksec-btn-nonfiction" role="tab" aria-selected="false" aria-controls="knowledge-main-panel" onclick="setKnowledgeSection('nonfiction')" class="alx-ksec-tab">
-          <span class="text-[11px] font-mono-code uppercase alx-accent-text">Section II · Read and argue</span>
-          <span class="font-serif-editorial text-lg sm:text-xl font-bold">Nonfiction Library</span>
-          <span class="text-xs alx-text-muted" id="ksec-nonfiction-meta">Great, Recent &amp; Foundational Nonfiction</span>
+        <button type="button" id="ksec-btn-nonfiction" role="tab" aria-label="Nonfiction Library — Read and argue" aria-selected="false" aria-controls="knowledge-main-panel" onclick="setKnowledgeSection('nonfiction')" class="alx-ksec-tab">
+          <span class="font-serif-editorial k-mode-title">Nonfiction Library</span>
+          <span class="k-mode-intent">Read and argue</span>
+          <span class="k-mode-meta" id="ksec-nonfiction-meta">Great, Recent &amp; Foundational Nonfiction</span>
         </button>
       </div>
-      <div class="alx-surface rounded-2xl p-5 space-y-4" id="knowledge-main-panel" role="tabpanel">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <span class="alx-badge" id="knowledge-count-badge">97 Knowledge Subjects · 929 Book Placements</span>
-            <h1 class="font-serif-editorial text-2xl sm:text-4xl font-bold mt-1" id="knowledge-section-title">Polymath Knowledge Curriculum</h1>
-            <p class="text-xs sm:text-sm alx-text-secondary max-w-3xl" id="knowledge-section-desc">
-              Explore 23 accessible nonfiction subjects in ReadingAtlas order, typically 5–10 books each. The nine Mastery pathways retain their comprehensive, five-stage learning programmes.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="poly-scale-filter" onchange="setKnowledgeLayerFilter(this.value)" aria-label="Filter within this section" class="alx-input text-xs" style="max-width:100%;">
-              <option value="CURRICULUM">Whole Curriculum</option>
-              <option value="DEEP">Mastery Pathways (Beginner → Advanced)</option>
-              <option value="CORE">Explore Subjects</option>
-            </select>
-            <select id="poly-stage-filter" onchange="renderKnowledge()" aria-label="Filter by Learning Stage" class="alx-input text-xs">
-              <option value="ALL">All 5 Learning Stages</option>
-              <option value="1. Orientation">Stage 1: Orientation (Accessible Entry)</option>
-              <option value="2. Foundations">Stage 2: Foundations</option>
-              <option value="3. Core Understanding">Stage 3: Core Understanding (Undergrad)</option>
-              <option value="4. Advanced Study">Stage 4: Advanced Study (Graduate)</option>
-              <option value="5. Mastery / Research">Stage 5: Mastery / Research</option>
-            </select>
-          </div>
-        </div>
 
-        <div id="knowledge-section-note" class="text-xs alx-subtle rounded-lg p-3 leading-relaxed"></div>
-        <div id="knowledge-curriculum-extras" class="space-y-3">
+      <div class="alx-surface k-explorer-main" id="knowledge-main-panel" role="tabpanel">
+        <nav id="knowledge-collection-nav" class="k-collection-nav" aria-label="Knowledge collections"></nav>
+        <div class="k-toolbar">
+          <div class="k-search-box">
+            <svg class="k-search-icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 107.5 7.5a7.5 7.5 0 008.303 8.303z"/></svg>
+            <input id="poly-search-input" type="search" oninput="updateKnowledgeSearch()" aria-label="Search Knowledge subjects, books and authors" placeholder="Search subjects, books or authors…" class="alx-input" />
+            <button type="button" id="knowledge-clear-search" class="k-search-clear" hidden onclick="clearKnowledgeSearch()" aria-label="Clear Knowledge search">×</button>
+          </div>
+          <select id="knowledge-search-scope" onchange="updateKnowledgeSearchScope(this.value)" aria-label="Knowledge search scope" class="alx-input k-search-scope">
+            <option value="collection">Current collection</option>
+            <option value="all">All Knowledge</option>
+          </select>
+          <select id="poly-scale-filter" onchange="setKnowledgeLayerFilter(this.value)" aria-label="Filter within this section" class="hidden" tabindex="-1" aria-hidden="true"></select>
+          <select id="poly-stage-filter" onchange="renderKnowledge()" aria-label="Filter by Learning Stage" class="alx-input hidden">
+            <option value="ALL">All learning stages</option>
+            <option value="1. Orientation">Stage 1 · Orientation</option>
+            <option value="2. Foundations">Stage 2 · Foundations</option>
+            <option value="3. Core Understanding">Stage 3 · Core Understanding</option>
+            <option value="4. Advanced Study">Stage 4 · Advanced Study</option>
+            <option value="5. Mastery / Research">Stage 5 · Mastery / Research</option>
+          </select>
+        </div>
+        <div id="poly-cluster-pills" class="k-filter-summary"></div>
+        <nav id="knowledge-breadcrumb" class="k-breadcrumb" aria-label="Knowledge location"></nav>
+
+        <div id="knowledge-curriculum-extras" class="k-curriculum-extras">
           <div id="polymath-start-here"></div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="alx-btn-secondary px-3.5 py-2 text-xs" onclick="STATE.polyCluster='ALL'; document.getElementById('poly-search-input').value=''; document.getElementById('poly-stage-filter').value='ALL'; navigateTo('knowledge','all','eastern-nonduality')">Explore Non-Duality &amp; Eastern Philosophy · 25 Books →</button>
+          <div class="k-orientation-link">
+            <button type="button" class="alx-btn-secondary px-3.5 py-2 text-xs" onclick="navigateTo('knowledge','deep','eastern-nonduality')">Explore Non-Duality &amp; Eastern Philosophy · 34 Books →</button>
             <span class="text-xs alx-text-muted">Advaita Vedānta · Kashmir Śaivism · Buddhist philosophy · Daoism</span>
           </div>
-          </div>
-        <div id="poly-cluster-pills" class="flex flex-wrap gap-1.5"></div>
-        <input id="poly-search-input" type="search" oninput="renderKnowledge()" placeholder="Search subjects or books (e.g., biology, politics, art, Japan, taste, comedy, color)..." class="alx-input w-full text-xs sm:text-sm" />
-
-        <!-- Split Subject Directory + Active Subject Ladder View -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start pt-2">
-          <div class="lg:col-span-4 alx-elevated rounded-xl p-3.5 space-y-2 max-h-[680px] overflow-y-auto" id="poly-subject-list"></div>
-          <div class="lg:col-span-8 alx-elevated rounded-2xl p-4 sm:p-6 space-y-5" id="poly-active-subject-panel"></div>
         </div>
+
+        <div id="knowledge-workspace" class="k-workspace" data-mobile-view="browse" data-has-subject="false" data-searching="false">
+          <aside class="k-sidebar" aria-label="Subject directory">
+            <div class="k-sidebar-header">
+              <h2>Browse subjects &amp; shelves</h2>
+            </div>
+            <div id="poly-subject-list" class="k-directory"></div>
+          </aside>
+          <div class="k-reading-area">
+            <button id="knowledge-back-to-subjects" type="button" onclick="browseKnowledgeSubjects()" class="alx-btn-secondary k-mobile-back" data-knowledge-focus="back-to-subjects">← Browse subjects</button>
+            <div id="poly-active-subject-panel" class="k-reading-panel"></div>
+          </div>
+        </div>
+        <p id="knowledge-section-note" class="k-explorer-note"></p>
       </div>
     </section>
 
@@ -1217,6 +1437,7 @@
       <!-- Modal Header -->
       <div class="p-4 sm:p-6 border-b border-[var(--border-subtle)] flex items-start justify-between gap-4 bg-[var(--bg-elevated)]">
         <div class="space-y-1.5 pr-2">
+          <p id="studio-origin-context" class="hidden text-xs alx-accent-text font-medium"></p>
           <div id="studio-collection-badges" class="flex flex-wrap items-center gap-1.5"></div>
           <h2 id="studio-book-title" class="font-serif-editorial text-2xl sm:text-3xl font-bold leading-tight">Book Title</h2>
           <p id="studio-book-meta" class="text-xs sm:text-sm alx-text-secondary"></p>
@@ -2297,7 +2518,16 @@
       scifiTheme: "ALL",
       nonNovelKind: "ALL",
       polyCluster: "ALL",
-      selectedSubjectId: DATA.polymath51[0].id,
+      selectedSubjectId: "",
+      knowledgeSearchScope: "collection",
+      knowledgeMobileView: "browse",
+      knowledgeSearchDetailSubject: null,
+      knowledgeViews: new Map(),
+      knowledgeHistoryViews: new Map(),
+      knowledgeHistoryEntry: null,
+      knowledgeHistorySerial: 0,
+      studioOrigin: null,
+      studioContext: null,
       libStatusFilter: "ALL",
       activeStudioWorkId: null,
       activeStudioTab: "overview",
@@ -2507,26 +2737,156 @@
       ]
     };
 
-    function navigateTo(mainDest, subDest = "", param = "", updateHash = true) {
-      STATE.routeMain = mainDest;
-      if (mainDest === "literature" && !subDest) subDest = STATE.routeSub && SUBNAV_CONFIG.literature.some(x => x.id === STATE.routeSub) ? STATE.routeSub : "world";
-      if (mainDest === "knowledge" && (!subDest || subDest === "all")) {
-        // "All" now opens whichever section holds the requested subject (curriculum by default).
+    const KNOWLEDGE_LAYER_ROUTES = {
+      mastery: "deep", world: "core", "great-nonfiction": "great",
+      "recent-nonfiction": "recent", "foundational-108": "foundational-108"
+    };
+    const KNOWLEDGE_ROUTE_SCALES = {
+      curriculum: "CURRICULUM", deep: "DEEP", core: "CORE", nonfiction: "NONFICTION",
+      great: "GREAT", recent: "RECENT", "foundational-108": "FOUNDATIONAL"
+    };
+
+    function knowledgeViewSnapshot() {
+      if (STATE.routeMain !== "knowledge") return null;
+      return {
+        route: STATE.routeSub,
+        subject: STATE.routeParam || "",
+        entry: STATE.knowledgeHistoryEntry,
+        focusKey: document.activeElement?.dataset?.knowledgeFocus || "",
+        focusId: document.activeElement?.id || "",
+        cluster: STATE.polyCluster || "ALL",
+        scope: STATE.knowledgeSearchScope || "collection",
+        search: document.getElementById("poly-search-input")?.value || "",
+        stage: document.getElementById("poly-stage-filter")?.value || "ALL",
+        mobileView: STATE.knowledgeMobileView || "browse",
+        searchDetailSubject: STATE.knowledgeSearchDetailSubject === STATE.selectedSubjectId ? STATE.knowledgeSearchDetailSubject : null,
+        directoryScroll: document.getElementById("poly-subject-list")?.scrollTop || 0,
+        directoryGroups: Array.from(document.getElementById("poly-subject-list")?.querySelectorAll("details[data-group]") || [], el => [el.dataset.group, el.open]),
+        bookDetails: Array.from(document.getElementById("poly-active-subject-panel")?.querySelectorAll("details[id]") || [], el => [el.id, el.open]),
+        scrollX: window.scrollX || 0,
+        scrollY: window.scrollY || 0
+      };
+    }
+
+    function knowledgeViewKey(route, subject = "") {
+      return `${route}/${subject}`;
+    }
+
+    function rememberKnowledgeView() {
+      const snapshot = knowledgeViewSnapshot();
+      if (snapshot) {
+        if (!STATE.knowledgeViews) STATE.knowledgeViews = new Map();
+        STATE.knowledgeViews.set(knowledgeViewKey(snapshot.route, snapshot.subject), snapshot);
+        if (snapshot.entry) STATE.knowledgeHistoryViews.set(snapshot.entry, snapshot);
+      }
+      return snapshot;
+    }
+
+    function applyKnowledgeView(view) {
+      STATE.polyCluster = view?.cluster || "ALL";
+      STATE.knowledgeSearchScope = view?.scope || "collection";
+      STATE.knowledgeMobileView = STATE.routeParam ? view?.mobileView || "subject" : "browse";
+      STATE.knowledgeSearchDetailSubject = view?.searchDetailSubject || null;
+      const search = document.getElementById("poly-search-input");
+      if (search) search.value = view?.search || "";
+      const stage = document.getElementById("poly-stage-filter");
+      if (stage) stage.value = view?.stage || "ALL";
+    }
+
+    function restoreKnowledgeScroll(view) {
+      const directory = document.getElementById("poly-subject-list");
+      const groups = new Map(view?.directoryGroups || []);
+      const details = new Map(view?.bookDetails || []);
+      if (directory) {
+        for (const group of directory.querySelectorAll("details[data-group]")) {
+          if (groups.has(group.dataset.group) && !group.querySelector('[aria-current="page"]')) group.open = groups.get(group.dataset.group);
+        }
+        directory.scrollTop = view?.directoryScroll || 0;
+      }
+      for (const detail of document.getElementById("poly-active-subject-panel")?.querySelectorAll("details[id]") || []) {
+        if (details.has(detail.id)) detail.open = details.get(detail.id);
+      }
+      window.scrollTo({ top: view?.scrollY || 0, left: view?.scrollX || 0, behavior: "instant" });
+    }
+
+    function knowledgeFocusSnapshot() {
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      return { element, id: element.id, key: element.dataset?.knowledgeFocus, click: element.getAttribute?.("onclick") };
+    }
+
+    function restoreKnowledgeFocus(snapshot) {
+      if (!snapshot) return;
+      let target = snapshot.element?.isConnected ? snapshot.element : null;
+      if (!target && snapshot.id) target = document.getElementById(snapshot.id);
+      if (!target && snapshot.key) {
+        target = Array.from(document.querySelectorAll("[data-knowledge-focus]")).find(el => el.dataset.knowledgeFocus === snapshot.key);
+      }
+      if (!target && snapshot.click) {
+        target = Array.from(document.querySelectorAll("#view-knowledge button[onclick]")).find(el => el.getAttribute("onclick") === snapshot.click);
+      }
+      if (target) target.focus({ preventScroll: true });
+    }
+
+    function navigateTo(mainDest, subDest = "", param = "", updateHash = true, restoredView = null) {
+      const fromKnowledge = STATE.routeMain === "knowledge";
+      const previousView = fromKnowledge ? rememberKnowledgeView() : null;
+      const previousRoute = STATE.routeSub;
+      if (mainDest === "literature" && !subDest) subDest = SUBNAV_CONFIG.literature.some(x => x.id === STATE.routeSub) ? STATE.routeSub : "world";
+      if (mainDest === "knowledge") {
+        // Canonical subject routes use the actual collection. Historical subject-only and all links still resolve.
         const linked = param && DATA.polymath51.find(s => s.id === param);
-        subDest = linked?.knowledgeLayer === "foundational-108" ? "foundational-108"
-          : linked && (linked.knowledgeLayer === "great-nonfiction" || linked.knowledgeLayer === "recent-nonfiction") ? "nonfiction" : "curriculum";
+        if (linked) subDest = KNOWLEDGE_LAYER_ROUTES[linked.knowledgeLayer] || "curriculum";
+        else {
+          param = "";
+          if (!KNOWLEDGE_ROUTE_SCALES[subDest]) subDest = "curriculum";
+        }
       }
       if (mainDest === "library" && !subDest) subDest = "shelf";
+
+      let newHash = `#${mainDest}`;
+      if (subDest && mainDest !== "discover") newHash += `/${subDest}`;
+      if (param) newHash += `/${param}`;
+      const changingHash = window.location.hash !== newHash;
+      const isKnowledge = mainDest === "knowledge";
+      const isStudioRouteRestore = !updateHash && window.location.hash.startsWith("#book/") && restoredView;
+      const knownEntry = updateHash && changingHash ? null : history.state?.alexandriaKnowledgeEntry;
+      const nextEntry = isKnowledge ? (isStudioRouteRestore ? restoredView.entry : knownEntry) || `knowledge-${Date.now()}-${++STATE.knowledgeHistorySerial}` : null;
+      let nextView = restoredView || (!updateHash && isKnowledge ? STATE.knowledgeHistoryViews.get(nextEntry) : null);
+      if (isKnowledge && !nextView) {
+        const remembered = STATE.knowledgeViews?.get(knowledgeViewKey(subDest, param));
+        if (updateHash && previousView && param && (previousRoute === subDest || previousView.scope === "all" || previousRoute === "curriculum" || previousRoute === "nonfiction")) {
+          // A subject chosen from the current directory or search retains that browsing context.
+          nextView = { ...previousView, route: subDest, subject: param, mobileView: "subject", scrollX: 0, scrollY: 0 };
+          if (previousRoute !== subDest) Object.assign(nextView, { cluster: "ALL", stage: "ALL", directoryScroll: 0 });
+        } else {
+          nextView = remembered || null;
+        }
+      }
+      if (isKnowledge && updateHash && param) {
+        const selected = DATA.polymath51.find(s => s.id === param);
+        nextView = {...nextView, mobileView:"subject"};
+        const query = (nextView.search || "").trim().toLowerCase();
+        // Intentional subject navigation opens its reading panel. Keep a compatible search,
+        // clear unrelated constraints, and leave the previous history entry intact.
+        if (query && knowledgeMatch(selected, query).books.length) nextView.searchDetailSubject = param;
+        else { nextView.search = ""; nextView.searchDetailSubject = null; }
+        if (nextView.cluster && nextView.cluster !== knowledgeDomainFor(selected)) nextView.cluster = "ALL";
+        if (nextView.stage && nextView.stage !== "ALL" && !selected.books.some(b => b.stage === nextView.stage)) nextView.stage = "ALL";
+      }
+
+      STATE.routeMain = mainDest;
       STATE.routeSub = subDest;
       STATE.routeParam = param;
+      STATE.knowledgeHistoryEntry = nextEntry;
 
-      if (updateHash) {
-        let newHash = `#${mainDest}`;
-        if (subDest && !(mainDest === "discover")) newHash += `/${subDest}`;
-        if (param) newHash += `/${param}`;
-        if (window.location.hash !== newHash) {
-          history.replaceState(null, "", newHash);
-        }
+      const entryState = isKnowledge ? {alexandriaKnowledgeEntry: nextEntry} : null;
+      if (updateHash && changingHash) {
+        if (isKnowledge || fromKnowledge) history.pushState(entryState, "", newHash);
+        else history.replaceState(null, "", newHash);
+      } else if (isKnowledge && !isStudioRouteRestore && (changingHash || !knownEntry)) {
+        // Assign an entry ID to direct/legacy links and normalize them without adding history.
+        history.replaceState(entryState, "", newHash);
       }
 
       // Toggle active state on desktop & mobile primary nav buttons
@@ -2542,7 +2902,7 @@
       // Render contextual sub-navigation bar
       const subBar = document.getElementById("subnav-bar");
       const subItems = document.getElementById("subnav-items");
-      if (SUBNAV_CONFIG[mainDest]) {
+      if (SUBNAV_CONFIG[mainDest] && mainDest !== "knowledge") {
         subBar.classList.remove("hidden");
         subItems.innerHTML = SUBNAV_CONFIG[mainDest].map(item => `${item.sectionStart ? '<span class="self-stretch w-px mx-1.5 bg-[var(--border-strong)]" aria-hidden="true"></span>' : ""}
           <button type="button" onclick="navigateTo('${mainDest}', '${item.id}')" class="alx-pill ${item.id === subDest ? 'active' : ''}">
@@ -2583,28 +2943,13 @@
           }
         }
       } else if (mainDest === "knowledge") {
-        if (STATE.routeKnowledgeLayer !== subDest) {
-          STATE.polyCluster = "ALL";
-          STATE.routeKnowledgeLayer = subDest;
-          // Switching learning layers also resets stale stage and search constraints.
-          const stageSelect = document.getElementById("poly-stage-filter");
-          if (stageSelect) stageSelect.value = "ALL";
-          const search = document.getElementById("poly-search-input");
-          if (search) search.value = "";
-        }
-        const scaleByRoute = {curriculum:"CURRICULUM",deep:"DEEP",core:"CORE",nonfiction:"NONFICTION",great:"GREAT",recent:"RECENT","foundational-108":"FOUNDATIONAL"};
-        let scale = scaleByRoute[subDest];
-        if (!scale) {
-          // Older "all" links open the section that holds the requested subject.
-          const linked = param && DATA.polymath51.find(s => s.id === param);
-          scale = linked?.knowledgeLayer === "foundational-108" ? "FOUNDATIONAL"
-            : linked && (linked.knowledgeLayer === "great-nonfiction" || linked.knowledgeLayer === "recent-nonfiction") ? "NONFICTION" : "CURRICULUM";
-        }
-        syncKnowledgeSectionUI(scale);
-        if (param && DATA.polymath51.some(s => s.id === param)) {
-          STATE.selectedSubjectId = param;
-        }
+        STATE.routeKnowledgeLayer = subDest;
+        STATE.selectedSubjectId = param;
+        syncKnowledgeSectionUI(KNOWLEDGE_ROUTE_SCALES[subDest]);
+        applyKnowledgeView(nextView);
         renderKnowledge();
+        restoreKnowledgeScroll(nextView);
+        if (!updateHash && nextView) restoreKnowledgeFocus({key:nextView.focusKey, id:nextView.focusId});
       } else if (mainDest === "library") {
         ["shelf", "notes", "mental-models"].forEach(lid => {
           const el = document.getElementById(`lib-sub-${lid}`);
@@ -2615,24 +2960,44 @@
         else if (subDest === "notes") renderMyNotesView();
         else if (subDest === "mental-models") renderMentalModelsView();
       }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (mainDest !== "knowledge") window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function handleHashRoute() {
       const h = (window.location.hash || "#discover").replace(/^#/, "");
       const parts = h.split("/").filter(Boolean);
+      if (STATE.closedStudioOrigin) {
+        const originHash = STATE.closedStudioOrigin;
+        STATE.closedStudioOrigin = null;
+        if (window.location.hash === originHash) return;
+      }
+      if (parts[0] !== "book" && STATE.activeStudioWorkId) {
+        const origin = STATE.studioOrigin;
+        closeBookStudio(false);
+        // Browser Back from the Studio already landed on the underlying route. Keep its live UI,
+        // including any open disclosures and unsaved reader navigation, exactly where it was.
+        if (origin?.hash === window.location.hash && (!origin.view?.entry || history.state?.alexandriaKnowledgeEntry === origin.view.entry)) {
+          if (origin.view) restoreKnowledgeScroll(origin.view);
+          restoreKnowledgeFocus(origin.focus);
+          return;
+        }
+      }
       if (parts.length === 0 || parts[0] === "discover") {
         navigateTo("discover", "", "", false);
       } else if (parts[0] === "book" && parts[1]) {
-        if (!STATE.routeMain) navigateTo("discover", "", "", false);
-        openBookStudio(parts[1], false);
+        const studioEntry = history.state?.alexandriaStudio;
+        // Forward can revisit a Studio opened from a Knowledge page. Restore its context first.
+        if (studioEntry?.view && (STATE.routeMain !== "knowledge" || STATE.routeSub !== studioEntry.view.route || STATE.routeParam !== studioEntry.view.subject)) {
+          navigateTo("knowledge", studioEntry.view.route, studioEntry.view.subject, false, studioEntry.view);
+        } else if (!STATE.routeMain || (!studioEntry && STATE.routeMain === "discover")) navigateTo("discover", "", "", false);
+        openBookStudio(parts[1], false, studioEntry?.tab || "overview", studioEntry?.context || null);
       } else if (parts[0] === "authors" && parts[1]) {
         navigateTo("literature", "authors", parts[1], false);
       } else if (parts[0] === "literature") {
         navigateTo("literature", parts[1] || "world", parts[2] || "", false);
       } else if (parts[0] === "knowledge") {
         const subOrId = parts[1] || "all";
-        if (["all", "curriculum", "deep", "core", "nonfiction", "great", "recent", "foundational-108"].includes(subOrId)) {
+        if (subOrId === "all" || KNOWLEDGE_ROUTE_SCALES[subOrId]) {
           navigateTo("knowledge", subOrId, parts[2] || "", false);
         } else {
           navigateTo("knowledge", "all", subOrId, false);
@@ -2753,7 +3118,13 @@
         else if (STATE.routeSub === "india-canon") renderIndiaCanon();
         else if (STATE.routeSub === "science-fiction") renderScifi();
         else if (STATE.routeSub === "non-novel") renderNonNovel();
-      } else if (STATE.routeMain === "knowledge") renderKnowledge();
+      } else if (STATE.routeMain === "knowledge") {
+        const view = knowledgeViewSnapshot();
+        const focus = knowledgeFocusSnapshot();
+        renderKnowledge();
+        restoreKnowledgeScroll(view);
+        restoreKnowledgeFocus(focus);
+      }
       else if (STATE.routeMain === "library") {
         renderLibraryKPIs();
         if (STATE.routeSub === "notes") renderMyNotesView();
@@ -3925,229 +4296,409 @@
     /* ========================================================================
        3. KNOWLEDGE & NONFICTION EXPLORER VIEW
        ======================================================================== */
+    const KNOWLEDGE_COLLECTIONS = [
+      {route:"deep", scale:"DEEP", layer:"mastery", section:"curriculum", title:"Mastery Pathways", description:"Progress through five learning stages from an accessible introduction to independent study and research."},
+      {route:"core", scale:"CORE", layer:"world", section:"curriculum", title:"Explore Subjects", description:"Discover a field through a guided, numbered sequence of approachable essential books."},
+      {route:"great", scale:"GREAT", layer:"great-nonfiction", section:"nonfiction", title:"Great Nonfiction", description:"Browse enduring works and interdisciplinary classics by editorial shelf."},
+      {route:"recent", scale:"RECENT", layer:"recent-nonfiction", section:"nonfiction", title:"Recent Nonfiction", description:"Discover award-recognised and critically recommended works from 2024–2026."},
+      {route:"foundational-108", scale:"FOUNDATIONAL", layer:"foundational-108", section:"nonfiction", title:"Foundational & Eye-Opening Atlas", description:"Compare a foundational textbook and an engaging companion in each of 54 subjects."}
+    ];
+    const KNOWLEDGE_STAGES = ["1. Orientation", "2. Foundations", "3. Core Understanding", "4. Advanced Study", "5. Mastery / Research"];
+    const NONFICTION_SCALES = ["NONFICTION", "GREAT", "RECENT", "FOUNDATIONAL"];
+
     function setKnowledgeLayerFilter(value) {
-      const routes = {ALL:"all",CURRICULUM:"curriculum",DEEP:"deep",CORE:"core",NONFICTION:"nonfiction",GREAT:"great",RECENT:"recent",FOUNDATIONAL:"foundational-108"};
-      navigateTo("knowledge",routes[value] || "all");
+      const collection = KNOWLEDGE_COLLECTIONS.find(c => c.scale === value);
+      navigateTo("knowledge", collection ? collection.route : value === "NONFICTION" ? "nonfiction" : "curriculum");
     }
 
     function setKnowledgeSection(section) {
       navigateTo("knowledge", section === "nonfiction" ? "nonfiction" : "curriculum");
     }
 
-    const NONFICTION_SCALES = ["NONFICTION", "GREAT", "RECENT", "FOUNDATIONAL"];
     function knowledgeSectionFor(scale) {
       return NONFICTION_SCALES.includes(scale) ? "nonfiction" : "curriculum";
     }
 
-    /* Keep the section tabs, heading, note and in-section filter in step with the active scale. */
+    function knowledgeCollectionFor(subject) {
+      return KNOWLEDGE_COLLECTIONS.find(c => c.layer === subject.knowledgeLayer);
+    }
+
+    function knowledgeSubjectsFor(collection) {
+      return DATA.polymath51.filter(s => s.knowledgeLayer === collection.layer);
+    }
+
+    function knowledgeDomainFor(subject) {
+      return subject.knowledgeDomain || subject.cluster;
+    }
+
+    function knowledgeStats(subjects) {
+      const books = subjects.flatMap(s => s.books);
+      const completed = books.filter(b => getUserRecord(b.workId)?.status === "Completed").length;
+      return {subjects:subjects.length, books:books.length, completed};
+    }
+
+    function knowledgeGroups(subjects) {
+      const groups = new Map();
+      subjects.forEach(s => {
+        const domain = knowledgeDomainFor(s);
+        if (!groups.has(domain)) groups.set(domain, []);
+        groups.get(domain).push(s);
+      });
+      return [...groups.entries()];
+    }
+
+    function knowledgeNumber(subject) {
+      return subject.order != null ? `${String(subject.order).padStart(2,"0")} · ` : "";
+    }
+
     function syncKnowledgeSectionUI(scale) {
       const section = knowledgeSectionFor(scale);
-      const count = layer => DATA.polymath51.filter(s => s.knowledgeLayer === layer);
-      const books = subjects => subjects.reduce((n, s) => n + s.books.length, 0);
-      const mastery = count("mastery"), explore = count("world"), great = count("great-nonfiction"), recent = count("recent-nonfiction"), atlas = count("foundational-108");
-      const options = section === "curriculum"
-        ? [["CURRICULUM", `Whole Curriculum — ${mastery.length + explore.length} Subjects`],
-           ["DEEP", `${mastery.length} Mastery Pathways (Beginner → Advanced)`],
-           ["CORE", `${explore.length} Explore Subjects`]]
-        : [["NONFICTION", `Whole Library — ${books(great) + books(recent) + books(atlas)} Books`],
-           ["GREAT", `Great Nonfiction — ${books(great)} Books`],
-           ["RECENT", `Recent Nonfiction (2024–2026) — ${books(recent)} Books`],
-           ["FOUNDATIONAL", `Foundational & Eye-Opening Atlas — ${atlas.length} Subjects · ${books(atlas)} Books`]];
-      const sel = document.getElementById("poly-scale-filter");
-      if (sel) {
-        sel.innerHTML = options.map(([v, label]) => `<option value="${v}">${escapeHtml(label)}</option>`).join("");
-        sel.value = options.some(([v]) => v === scale) ? scale : options[0][0];
+      const collections = KNOWLEDGE_COLLECTIONS.filter(c => c.section === section);
+      const active = collections.find(c => c.scale === scale);
+      const sectionScale = section === "curriculum" ? "CURRICULUM" : "NONFICTION";
+      const sectionName = section === "curriculum" ? "Polymath Knowledge Curriculum" : "Nonfiction Library";
+      const select = document.getElementById("poly-scale-filter");
+      if (select) {
+        select.innerHTML = [[sectionScale, "Overview"], ...collections.map(c=>[c.scale,c.title])].map(([value,label])=>`<option value="${value}">${escapeHtml(label)}</option>`).join("");
+        select.value = active?.scale || sectionScale;
       }
-      const stageSelect = document.getElementById("poly-stage-filter");
-      if (stageSelect) {
-        stageSelect.classList.toggle("hidden", scale === "FOUNDATIONAL");
-        if (scale === "FOUNDATIONAL") stageSelect.value = "ALL";
-      }
+      const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = value; };
       ["curriculum", "nonfiction"].forEach(sec => {
         const btn = document.getElementById(`ksec-btn-${sec}`);
         if (btn) {
-          btn.classList.toggle("active", sec === section);
+          btn.classList.toggle("active",sec === section);
           btn.setAttribute("aria-selected", String(sec === section));
         }
       });
-      const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-      setText("ksec-curriculum-meta", `${mastery.length} Mastery pathways · ${explore.length} Explore subjects · staged learning`);
-      setText("ksec-nonfiction-meta", `Great (${books(great)}) · Recent (${books(recent)}) · Foundational Atlas (${books(atlas)})`);
-      setText("knowledge-section-title", section === "curriculum" ? "Polymath Knowledge Curriculum" : scale === "FOUNDATIONAL" ? "Foundational & Eye-Opening Atlas" : "Nonfiction Library");
-      setText("knowledge-section-desc", section === "curriculum"
-        ? `A structured programme for becoming broadly and deeply educated: ${mastery.length} Mastery pathways with five learning stages, plus ${explore.length} accessible Explore subjects of 5–10 books in ReadingAtlas order.`
-        : scale === "FOUNDATIONAL"
-          ? `Explore ${atlas.length} subjects across seven thematic clusters, with a foundational recommendation and an engaging companion for each. Discover why each work matters, its limitations, edition and access details.`
-          : `Explore ${great.length} Great Nonfiction shelves, ${recent.length} shelves of recent titles, and the ${atlas.length}-subject Foundational & Eye-Opening Atlas.`);
-      setText("knowledge-section-note", section === "curriculum"
-        ? "Curriculum books are read in sequence to build a discipline. In each book's reading studio, the Synthesis tab asks curriculum questions: what problem the ideas solve, which models you can now use, and where they transfer to other fields."
-        : scale === "FOUNDATIONAL"
-          ? `Recommendation snapshot · ${DATA.foundationalAtlasMeta.generatedAt}. ${DATA.foundationalAtlasMeta.honestyNote} Edition and access details reflect the supplied recommendations.`
-          : "In each book's reading studio, the Synthesis tab asks argument questions: what the author claims, how strong the evidence is, and what changed in your own thinking.");
+      const sectionStats = sec => knowledgeStats(DATA.polymath51.filter(s=>knowledgeCollectionFor(s)?.section === sec));
+      const curr = sectionStats("curriculum"), non = sectionStats("nonfiction");
+      setText("ksec-curriculum-meta", `${curr.subjects} subjects · ${curr.books} book placements`);
+      setText("ksec-nonfiction-meta", `${non.subjects} subjects & shelves · ${non.books} book placements`);
+      setText("knowledge-section-title", active?.title || sectionName);
+      setText("knowledge-section-desc", active?.description || (section === "curriculum"
+        ? "Choose a Mastery pathway for structured learning or Explore a field through a concise reading sequence."
+        : "Choose enduring classics, recent nonfiction or a paired foundational recommendation."));
+      setText("knowledge-section-note", active?.layer === "foundational-108"
+        ? `Recommendation snapshot · ${DATA.foundationalAtlasMeta.generatedAt}. ${DATA.foundationalAtlasMeta.honestyNote} Edition and access details reflect the supplied recommendations.`
+        : section === "curriculum"
+          ? "In the Reading Studio, curriculum synthesis prompts ask what problem the ideas solve, which models you can now use, and where they transfer to other fields."
+          : "In the Reading Studio, nonfiction synthesis prompts ask what the author claims, how strong the evidence is, and what changed in your own thinking.");
+      const nav = document.getElementById("knowledge-collection-nav");
+      if (nav) {
+        const links = [{route:section,title:"Overview",scale:sectionScale}, ...collections];
+        nav.innerHTML = links.map(c=> {
+          const count = c.layer ? ` <span class="k-tab-count">${knowledgeStats(knowledgeSubjectsFor(c)).books}</span>` : "";
+          return `<button type="button" class="k-collection-tab${c.scale === (active?.scale || sectionScale) ? " active" : ""}" ${c.scale === (active?.scale || sectionScale) ? 'aria-current="page"' : ''} data-knowledge-focus="collection-${c.route}" aria-label="${escapeHtml(c.title)}" onclick="navigateTo('knowledge','${c.route}')"><span class="k-label-wide">${escapeHtml(c.title)}</span><span class="k-label-narrow" aria-hidden="true">${escapeHtml(c.route === "foundational-108" ? "Foundational Atlas" : c.title)}</span>${count}</button>`;
+        }).join("");
+      }
       const extras = document.getElementById("knowledge-curriculum-extras");
-      if (extras) extras.classList.toggle("hidden", section !== "curriculum");
+      const isCurriculumOverview = section === "curriculum" && !active && !STATE.selectedSubjectId && !document.getElementById("poly-search-input")?.value.trim();
+      if (extras) extras.classList.toggle("hidden", !isCurriculumOverview);
       const startHere = document.getElementById("polymath-start-here");
-      if (startHere && section === "curriculum" && typeof POLYMATH_ORIENTATION_BOOK !== "undefined") {
+      if (startHere && isCurriculumOverview && typeof POLYMATH_ORIENTATION_BOOK !== "undefined") {
         const b = WORK_BY_ID.get(POLYMATH_ORIENTATION_BOOK.workId) || POLYMATH_ORIENTATION_BOOK;
-        startHere.innerHTML = `
-          <div class="alx-elevated rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3 justify-between">
-            <div class="space-y-1">
-              <span class="text-[11px] font-mono-code uppercase alx-accent-text">Start Here · What is a polymath?</span>
-              <div class="font-serif-editorial text-lg font-bold leading-snug">${escapeHtml(b.title)}</div>
-              <div class="text-xs alx-text-muted">${escapeHtml(b.author)} · ${escapeHtml(b.year)}. The orientation read for the whole curriculum: six centuries of wide learners, and why specialisation crowded them out.</div>
-            </div>
-            <button type="button" onclick="openBookStudio('${escapeHtml(b.workId)}')" class="alx-btn-primary px-4 py-2 text-xs shrink-0">Open Reading Studio →</button>
-          </div>`;
+        startHere.innerHTML = `<div class="alx-elevated rounded-xl p-4 flex flex-col md:flex-row md:items-center gap-3 justify-between">
+          <div class="space-y-1"><span class="text-xs alx-accent-text font-semibold">Start Here · What is a polymath?</span>
+          <div class="font-serif-editorial text-lg font-bold leading-snug">${escapeHtml(b.title)}</div>
+          <div class="text-xs alx-text-muted">${escapeHtml(b.author)} · ${escapeHtml(b.year)}. The orientation read for the whole curriculum: six centuries of wide learners, and why specialisation crowded them out.</div></div>
+          <button type="button" onclick="openBookStudio('${escapeHtml(b.workId)}')" data-knowledge-focus="studio-${escapeHtml(b.workId)}" class="alx-btn-primary px-4 py-2 text-xs shrink-0">Open Reading Studio →</button>
+        </div>`;
       }
       return section;
     }
 
-    function renderKnowledge() {
-      let scaleFilter = (document.getElementById("poly-scale-filter") || {}).value || "CURRICULUM";
-      syncKnowledgeSectionUI(scaleFilter);
-      scaleFilter = (document.getElementById("poly-scale-filter") || {}).value || scaleFilter;
-      // Learning purposes are separate from academic domains. Editorial shelves are not disciplines.
-      const domainFor = s => s.knowledgeDomain || s.cluster;
-      const scope = DATA.polymath51.filter(s =>
-        scaleFilter === "ALL" ||
-        (scaleFilter === "CURRICULUM" && (s.knowledgeLayer === "mastery" || s.knowledgeLayer === "world")) ||
-        (scaleFilter === "NONFICTION" && ["great-nonfiction", "recent-nonfiction", "foundational-108"].includes(s.knowledgeLayer)) ||
-        (scaleFilter === "DEEP" && s.knowledgeLayer === "mastery") ||
-        (scaleFilter === "CORE" && s.knowledgeLayer === "world") ||
-        (scaleFilter === "GREAT" && s.knowledgeLayer === "great-nonfiction") ||
-        (scaleFilter === "RECENT" && s.knowledgeLayer === "recent-nonfiction") ||
-        (scaleFilter === "FOUNDATIONAL" && s.knowledgeLayer === "foundational-108")
-      );
-      const domainFilterAvailable = scaleFilter === "DEEP" || scaleFilter === "CORE" || scaleFilter === "CURRICULUM" || scaleFilter === "FOUNDATIONAL";
-      const clusters = domainFilterAvailable
-        ? ["ALL", ...new Set(scope.map(domainFor))].sort((a,b)=>a === "ALL" ? -1 : b === "ALL" ? 1 : a.localeCompare(b,undefined,{numeric:true}))
-        : ["ALL"];
-      if (!clusters.includes(STATE.polyCluster)) STATE.polyCluster = "ALL";
-      const cEl = document.getElementById("poly-cluster-pills");
-      if (cEl) {
-        cEl.innerHTML = clusters.map(c => `
-          <button type="button" onclick="STATE.polyCluster='${escapeHtml(c)}'; renderKnowledge()" class="alx-pill ${STATE.polyCluster === c ? 'active' : ''}">
-            ${c === "ALL" ? (domainFilterAvailable ? (scaleFilter === "FOUNDATIONAL" ? "All Clusters" : "All Academic Domains") : "All Subjects") : escapeHtml(c)}
-          </button>
-        `).join("");
+    function updateKnowledgeSearch() {
+      STATE.knowledgeSearchDetailSubject = null;
+      STATE.knowledgeMobileView = "browse";
+      const stage = document.getElementById("poly-stage-filter");
+      if (stage) stage.value = "ALL";
+      renderKnowledge();
+    }
+
+    function updateKnowledgeSearchScope(scope) {
+      STATE.knowledgeSearchScope = scope === "all" ? "all" : "collection";
+      if (STATE.knowledgeSearchScope === "all") STATE.polyCluster = "ALL";
+      updateKnowledgeSearch();
+    }
+
+    function clearKnowledgeSearch() {
+      const input = document.getElementById("poly-search-input");
+      if (input) input.value = "";
+      STATE.knowledgeSearchDetailSubject = null;
+      STATE.knowledgeMobileView = STATE.selectedSubjectId ? "subject" : "browse";
+      renderKnowledge();
+      input?.focus();
+    }
+
+    function browseKnowledgeSubjects() {
+      const previousSubjectId = STATE.selectedSubjectId;
+      const view = knowledgeViewSnapshot();
+      const browsing = {...view, subject:"", mobileView:"browse", searchDetailSubject:null, stage:"ALL", scrollX:0, scrollY:0};
+      navigateTo("knowledge", STATE.routeSub, "", true, browsing);
+      const query = document.getElementById("poly-search-input")?.value.trim();
+      const focus = query ? document.getElementById("poly-search-input") : [...document.querySelectorAll("#poly-subject-list [data-knowledge-focus]")].find(el=>el.dataset.knowledgeFocus === `subject-${previousSubjectId}`);
+      focus?.scrollIntoView({block:"nearest"});
+      focus?.focus({preventScroll:true});
+    }
+
+    function filterKnowledgeDomain(domain) {
+      // Capture the old subject route before changing the filters for another domain.
+      const selected = DATA.polymath51.find(s=>s.id === STATE.selectedSubjectId);
+      if (domain !== "ALL" && selected && knowledgeDomainFor(selected) !== domain) {
+        const collection = knowledgeCollectionFor(selected);
+        navigateTo("knowledge", collection.route);
       }
+      STATE.polyCluster = domain;
+      if (!STATE.selectedSubjectId) {
+        STATE.knowledgeMobileView = "browse";
+        STATE.knowledgeSearchDetailSubject = null;
+      }
+      renderKnowledge();
+    }
 
-      const stageFilter = (document.getElementById("poly-stage-filter") || {}).value || "ALL";
-      const q = ((document.getElementById("poly-search-input") || {}).value || "").trim().toLowerCase();
+    function setKnowledgeStageFilter(value) {
+      const stage = document.getElementById("poly-stage-filter");
+      if (stage) stage.value = value;
+      const focus = knowledgeFocusSnapshot();
+      renderKnowledge();
+      restoreKnowledgeFocus(focus);
+    }
 
-      const filteredSubjects = scope.filter(s => {
-        if (STATE.polyCluster !== "ALL" && domainFor(s) !== STATE.polyCluster) return false;
-        if (q) {
-          const subjMatch = s.subject.toLowerCase().includes(q) || domainFor(s).toLowerCase().includes(q) || (s.desc || "").toLowerCase().includes(q);
-          const bookMatch = s.books.some(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || (b.why || "").toLowerCase().includes(q) || (b.limitations || "").toLowerCase().includes(q) || (b.editionDate || "").toLowerCase().includes(q) || (b.cost || "").toLowerCase().includes(q));
-          if (!subjMatch && !bookMatch) return false;
-        }
-        return true;
-      });
+    function knowledgeMatch(subject, query) {
+      const includes = value => String(value ?? "").toLowerCase().includes(query);
+      const subjectMatch = [subject.subject, knowledgeDomainFor(subject), subject.desc, subject.prerequisites, subject.existingAlexandriaMapping].some(includes);
+      const matched = subjectMatch ? subject.books : subject.books.filter(b => [b.title,b.author,b.year,b.type,b.why,b.note,b.bridge,b.limitations,b.editionDate,b.cost,b.recognition,b.stageRole,b.slotLabel].some(includes));
+      return {subject, books:subject.knowledgeLayer === "foundational-108" && matched.length ? subject.books : matched, matchIds:new Set(matched.map(b=>b.workId)), subjectMatch};
+    }
 
-      const totalBooksShown = filteredSubjects.reduce((acc, s) => acc + s.books.length, 0);
+    function knowledgeHighlight(value, query) {
+      const text = String(value ?? "");
+      if (!query) return escapeHtml(text);
+      const lower = text.toLowerCase();
+      let result = "", start = 0, at;
+      while ((at = lower.indexOf(query,start)) !== -1) {
+        result += escapeHtml(text.slice(start, at)) + `<mark class="k-search-highlight">${escapeHtml(text.slice(at,at + query.length))}</mark>`;
+        start = at + query.length;
+      }
+      return result + escapeHtml(text.slice(start));
+    }
+
+    function renderKnowledgeDirectory(subjects, activeId, querying) {
+      const list = document.getElementById("poly-subject-list");
+      if (!list) return;
+      const expanded = new Set([...list.querySelectorAll?.("details[open]") || []].map(d=>d.dataset.group));
+      const previous = new Set([...list.querySelectorAll?.("details[data-group]") || []].map(d=>d.dataset.group));
+      const scroll = list.scrollTop;
+      const groupOpen = (key, items, defaultOpen) => querying || items.some(s=>s.id === activeId) || (previous.has(key) ? expanded.has(key) : defaultOpen);
+      const row = s=> `<button type="button" class="k-subject-link${s.id === activeId ? " active" : ""}" ${s.id === activeId ? 'aria-current="page"' : ''} data-knowledge-focus="subject-${escapeHtml(s.id)}" onclick="selectPolymathSubject('${escapeHtml(s.id)}')"><span class="k-subject-name">${escapeHtml(knowledgeNumber(s)+s.subject)}</span><span class="k-subject-count">${s.books.length}</span></button>`;
+      const groups = KNOWLEDGE_COLLECTIONS.map(c=>({collection:c,items:subjects.filter(s=>s.knowledgeLayer === c.layer)})).filter(g=>g.items.length);
+      list.innerHTML = groups.map(({collection:c,items})=>{
+        const domains = knowledgeGroups(items);
+        const stats = knowledgeStats(items);
+        const contents = domains.length > 1 ? domains.map(([domain,entries],index)=>{
+          const key = `${c.route}-${domain}`;
+          return `<details class="k-directory-group k-directory-domain" data-group="${escapeHtml(key)}" ${groupOpen(key,entries,index===0 && groups.length===1) ? "open" : ""}><summary class="k-directory-summary"><span>${escapeHtml(domain)}</span><span class="k-subject-count">${entries.length}</span></summary><div class="k-directory-items">${entries.map(row).join("")}</div></details>`;
+        }).join("") : items.map(row).join("");
+        return `<details class="k-directory-group" data-group="${c.route}" ${groupOpen(c.route,items,groups.length===1) ? "open" : ""}><summary class="k-directory-summary"><span>${escapeHtml(c.title)}</span><span class="k-subject-count" title="${stats.subjects} subjects · ${stats.books} books">${stats.subjects}</span></summary><div class="k-directory-items">${contents}</div></details>`;
+      }).join("") || '<div class="k-empty">No subjects match your search.</div>';
+      if (Number.isFinite(scroll)) list.scrollTop = scroll;
+    }
+
+    function renderKnowledgeBreadcrumb(section, collection, subject, searching) {
+      const el = document.getElementById("knowledge-breadcrumb");
+      if (!el) return;
+      const sectionLabel = section === "curriculum" ? "Polymath Curriculum" : "Nonfiction Library";
+      const items = [
+        {title:sectionLabel, route:section},
+        ...(collection ? [{title:collection.title,route:collection.route}] : []),
+        ...(subject && !searching ? [{title:subject.subject}] : []),
+        ...(searching ? [{title:"Search results"}] : [])
+      ];
+      el.innerHTML = items.map((item,i)=> i === items.length-1
+        ? `<span class="k-breadcrumb-item" aria-current="page">${escapeHtml(item.title)}</span>`
+        : `<button type="button" class="k-breadcrumb-item" onclick="navigateTo('knowledge','${item.route}')">${escapeHtml(item.title)}</button><span class="k-breadcrumb-separator" aria-hidden="true">›</span>`).join("");
+    }
+
+    function renderKnowledgeOverview(section, collection, subjects) {
+      if (!collection) {
+        const collections = KNOWLEDGE_COLLECTIONS.filter(c=>c.section === section);
+        return `<div class="k-panel-header"><h2 class="font-serif-editorial">${section === "curriculum" ? "Choose a learning pathway" : "Choose a reading collection"}</h2></div><div class="k-overview-grid">${collections.map(c=>{
+          const stats = knowledgeStats(knowledgeSubjectsFor(c));
+          return `<button type="button" class="k-overview-card" onclick="navigateTo('knowledge','${c.route}')" data-knowledge-focus="overview-${c.route}"><span class="k-card-title font-serif-editorial">${escapeHtml(c.title)}</span><span class="k-card-count">${stats.subjects} ${c.route === "great" || c.route === "recent" ? "shelves" : "subjects"} · ${stats.books} books</span><span class="k-card-desc">${escapeHtml(c.description)}</span><span class="alx-accent-text k-card-action">Explore collection →</span></button>`;
+        }).join("")}</div>`;
+      }
+      const domains = knowledgeGroups(subjects);
+      const showGroups = ["core","foundational-108"].includes(collection.route) && domains.length > 1 && (STATE.polyCluster || "ALL") === "ALL";
+      const stats = knowledgeStats(subjects);
+      const cards = showGroups ? domains.map(([domain,entries])=>{
+        const count = knowledgeStats(entries);
+        return `<button type="button" class="k-overview-card" onclick="filterKnowledgeDomain('${escapeHtml(domain)}')" data-knowledge-focus="domain-${escapeHtml(domain)}"><span class="k-card-title font-serif-editorial">${escapeHtml(domain.replace(/^(?:\d+ · |[A-Z]\. )/,""))}</span><span class="k-card-count">${count.subjects} subjects · ${count.books} books</span><span class="k-card-desc">${escapeHtml(entries.slice(0,4).map(s=>s.subject).join(" · "))}${entries.length>4 ? " …" : ""}</span><span class="alx-accent-text k-card-action">Browse subjects →</span></button>`;
+      }) : subjects.map(s=> `<button type="button" class="k-overview-card" onclick="selectPolymathSubject('${escapeHtml(s.id)}')" data-knowledge-focus="overview-${escapeHtml(s.id)}"><span class="k-card-title font-serif-editorial">${escapeHtml(knowledgeNumber(s)+s.subject)}</span><span class="k-card-count">${s.books.length} books</span><span class="k-card-desc">${escapeHtml(s.desc || s.tagline || s.prerequisites || "")}</span><span class="alx-accent-text k-card-action">Open ${collection.route === "deep" ? "pathway" : collection.route === "great" || collection.route === "recent" ? "shelf" : "subject"} →</span></button>`);
+      return `<div class="k-panel-header"><h2 class="font-serif-editorial">${escapeHtml((STATE.polyCluster || "ALL") === "ALL" ? collection.title : STATE.polyCluster)}</h2><div class="k-panel-meta">${stats.subjects} ${collection.route === "great" || collection.route === "recent" ? "shelves" : "subjects"} · ${stats.books} books</div></div><div class="k-overview-grid">${cards.join("")}</div>`;
+    }
+
+    function renderKnowledgeBook(book, subject, options = {}) {
+      const b = book;
+      const record = getUserRecord(b.workId);
+      const placement = subject.books.indexOf(b)+1;
+      const atlas = subject.knowledgeLayer === "foundational-108";
+      const role = atlas ? b.slotLabel : subject.knowledgeLayer === "world" ? b.level || b.stageRole : b.stageRole || b.level;
+      const source = b.url || b.sourceUrl;
+      const detailFields = [
+        ["Why read it?",b.note && b.why && b.why !== b.note ? b.why : null],
+        ["Why it connects",b.bridge], ["Edition",b.editionDate], ["Access",b.cost || b.accessStatus], ["Limitations",b.limitations],
+        ["Recognition",b.recognition], ["Translation / edition",b.translator], ["Edition / Hindi & English",b.translation],
+        ["Stage",b.stage], ["Stage role",b.stageRole !== role ? b.stageRole : null], ["Reading level",b.level !== role ? b.level : null], ["Tier",b.tier], ["Reading role",b.selectionRole], ["Book type",b.type !== b.kind ? b.type : null], ["Source",b.source],
+        ["Source classification",b.alexandriaStatus], ["Related Alexandria shelves",b.existingAlexandriaMapping], ["Bibliographic disambiguation",b.disambiguationNote]
+      ].filter(([,value])=>value);
+      const focusId = escapeHtml(b.workId);
+      const status = record?.status;
+      const author = b.authorGuideId ? `<button type="button" class="k-author-link alx-accent-text" onclick="openAuthorGuideModal('${escapeHtml(b.authorGuideId)}')">${escapeHtml(b.author)}</button>` : escapeHtml(b.author);
+      const detailsId = `k-details-${escapeHtml(subject.id)}-${focusId}`;
+      const description = b.note || b.why || b.concept || "";
+      const showAtlasDetails = atlas && (!window.matchMedia || window.matchMedia("(min-width: 601px)").matches);
+      const detailsMarkup = detailFields.map(([label,value])=>`<div class="k-book-detail-row"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value)}</span></div>`).join("");
+      const collections = b.collections || [];
+      return `<article class="k-book alx-elevated${atlas ? " k-atlas-book" : ""}" data-work-id="${focusId}">
+        <div class="k-book-main">
+          <div class="k-book-kicker">${options.numbered ? `<span class="k-book-number">${String(placement).padStart(2,"0")}</span>` : ""}${role ? `<span class="alx-badge">${escapeHtml(role)}</span>` : ""}${b.kind ? `<span class="alx-text-muted">${escapeHtml(b.kind)}</span>` : ""}${status ? `<span class="k-book-status">✓ ${escapeHtml(status)}</span>` : ""}${record?.rating ? `<span aria-label="Rated ${record.rating} of 5 stars" class="alx-accent-text">${"★".repeat(record.rating)}</span>` : ""}</div>
+          <h3 class="alx-book-title k-book-title">${escapeHtml(b.title)}</h3>
+          <div class="k-book-byline">${author}${b.year ? ` <span class="alx-text-muted">· ${escapeHtml(b.year)}</span>` : ""}${collections.length>1 ? `<span class="alx-badge" title="${escapeHtml(collections.map(c=>c.subLabel ? `${c.collectionLabel} · ${c.subLabel}` : c.collectionLabel).join("; "))}">${collections.length} collections</span>` : ""}</div>
+          ${description ? `<p class="k-book-description">${atlas ? "<strong>Why read it?</strong> " : ""}${escapeHtml(description)}</p>` : ""}
+          ${detailFields.length ? `<details id="${detailsId}" class="k-book-details"${showAtlasDetails ? " open" : ""}><summary>${atlas ? "Edition, access & limitations" : "Book details & reading guidance"}</summary><div class="k-book-detail-body">${detailsMarkup}</div></details>` : ""}
+        </div>
+        <div class="k-book-actions"><button type="button" class="alx-btn-primary" data-knowledge-focus="studio-${focusId}" onclick="openBookStudio('${focusId}')">Reading Studio &amp; notes</button>
+          <button type="button" aria-pressed="${Boolean(status)}" title="${status ? "Remove from shelf; keep notes and summaries" : "Save to My Library"}" class="alx-btn-secondary" data-knowledge-focus="save-${focusId}" onclick="quickToggleWantToRead('${focusId}')">${status ? "− Remove" : "+ Library"}</button>
+          ${source ? `<a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer" class="alx-btn-secondary">${escapeHtml(b.linkLabel || (b.sourceUrl ? "Source / Edition" : "Open Link"))} ↗</a>` : ""}</div>
+      </article>`;
+    }
+
+    function renderKnowledgeSubject(subject, books, stageFilter) {
+      const collection = knowledgeCollectionFor(subject);
+      const atlas = subject.knowledgeLayer === "foundational-108";
+      const world = subject.knowledgeLayer === "world";
+      const mastery = subject.knowledgeLayer === "mastery";
+      const stats = knowledgeStats([subject]);
+      const masterStages = mastery ? KNOWLEDGE_STAGES.filter(stage=>subject.books.some(b=>b.stage===stage)) : [];
+      const stageNav = mastery ? `<div class="k-stage-nav" aria-label="Learning stages"><button type="button" class="k-stage-button${stageFilter === "ALL" ? " active" : ""}" aria-pressed="${stageFilter === "ALL"}" data-knowledge-focus="stage-ALL" onclick="setKnowledgeStageFilter('ALL')">All stages</button>${masterStages.map(stage=>{
+        const stageBooks = subject.books.filter(b=>b.stage===stage);
+        const done = stageBooks.filter(b=>getUserRecord(b.workId)?.status === "Completed").length;
+        return `<button type="button" class="k-stage-button${stageFilter===stage ? " active" : ""}" aria-pressed="${stageFilter===stage}" data-knowledge-focus="stage-${escapeHtml(stage)}" onclick="setKnowledgeStageFilter('${escapeHtml(stage)}')">${escapeHtml(stage)}<span>${done}/${stageBooks.length}</span></button>`;
+      }).join("")}</div>` : "";
+      const content = atlas ? `<div class="k-book-pair">${books.map(b=>renderKnowledgeBook(b,subject)).join("")}</div>`
+        : !mastery ? `<div class="k-book-list">${books.map(b=>renderKnowledgeBook(b,subject,{numbered:world})).join("")}</div>`
+        : KNOWLEDGE_STAGES.concat([...new Set(books.map(b=>b.stage))].filter(s=>!KNOWLEDGE_STAGES.includes(s))).map(stage=>{
+          const entries = books.filter(b=>b.stage===stage);
+          return entries.length ? `<section class="k-stage-group"><div class="k-stage-heading"><h3 class="font-serif-editorial">${escapeHtml(stage || "Reading list")}</h3><span>${entries.length} ${entries.length===1 ? "book" : "books"}</span></div><div class="k-book-list">${entries.map(b=>renderKnowledgeBook(b,subject,{numbered:mastery})).join("")}</div></section>` : "";
+        }).join("");
+      return `<div class="k-panel-header"><div class="k-panel-meta">${escapeHtml(collection.title)} · ${escapeHtml(knowledgeDomainFor(subject))}</div><h2 class="font-serif-editorial">${escapeHtml(knowledgeNumber(subject)+subject.subject)}</h2><div class="k-panel-meta">${stats.books} books · ${stats.completed} completed</div><progress class="k-progress" aria-label="Reading progress: ${stats.completed} of ${stats.books} completed" value="${stats.completed}" max="${stats.books}"></progress>
+          ${subject.desc ? `<p class="k-subject-context">${atlas ? "<strong>Coverage gap:</strong> " : ""}${escapeHtml(subject.desc)}</p>` : ""}
+          ${atlas ? `<p class="k-subject-context alx-text-muted">Related Alexandria shelves: ${escapeHtml(subject.existingAlexandriaMapping)}</p>` : subject.prerequisites ? `<p class="k-subject-context"><strong>Prerequisites &amp; study advice:</strong> ${escapeHtml(subject.prerequisites)}</p>` : ""}
+          ${world ? '<p class="k-subject-context alx-text-muted">Read in the original ReadingAtlas order. Each explanation tells you what the book teaches and how it connects to the subject.</p>' : ""}</div>
+        ${stageNav}${books.length ? content : '<div class="k-empty">No books match the current stage or search.</div>'}`;
+    }
+
+    function renderKnowledgeSearchResults(results, query, orientation) {
+      const total = results.reduce((n,result)=>n+result.books.length,0) + (orientation ? 1 : 0);
+      const groups = KNOWLEDGE_COLLECTIONS.map(c=>({collection:c,results:results.filter(r=>r.subject.knowledgeLayer===c.layer)})).filter(g=>g.results.length);
+      const orientationRow = orientation ? `
+        <section class="k-search-group">
+          <h3 class="font-serif-editorial">Start Here · Polymath Curriculum</h3>
+          <button type="button" class="k-search-book" data-knowledge-focus="result-orientation-${escapeHtml(orientation.workId)}" onclick="openBookStudio('${escapeHtml(orientation.workId)}')">
+            <span><strong>${knowledgeHighlight(orientation.title,query)}</strong><span class="k-book-byline">${knowledgeHighlight(orientation.author,query)} · ${escapeHtml(orientation.year)}</span></span>
+            <span class="k-search-book-role">Orientation read</span><span aria-hidden="true">›</span>
+          </button>
+        </section>` : "";
+      const groupMarkup = groups.map(({collection:c, results:entries})=>`
+        <section class="k-search-group">
+          <h3 class="font-serif-editorial">${escapeHtml(c.title)}</h3>
+          ${entries.map(({subject:s,books,matchIds})=>`
+            <details class="k-search-subject"${total<=35 ? " open" : ""}>
+              <summary><span>${knowledgeHighlight(s.subject,query)}</span><span class="k-subject-count">${books.length}</span></summary>
+              <button type="button" class="k-search-subject-link alx-accent-text" onclick="selectPolymathSubject('${escapeHtml(s.id)}')" data-knowledge-focus="result-subject-${escapeHtml(s.id)}">Open subject →</button>
+              ${books.map(b=>`
+                <button type="button" class="k-search-book" data-knowledge-focus="result-${escapeHtml(s.id)}-${escapeHtml(b.workId)}" onclick="openBookStudio('${escapeHtml(b.workId)}',true,'overview',{subjectId:'${escapeHtml(s.id)}',collection:'${c.route}'})">
+                  <span><strong>${knowledgeHighlight(b.title,query)}</strong><span class="k-book-byline">${knowledgeHighlight(b.author,query)}${b.year ? ` · ${escapeHtml(b.year)}` : ""}</span></span>
+                  <span class="k-search-book-role">${escapeHtml(b.slotLabel || b.stageRole || b.level || "")}${!matchIds.has(b.workId) ? '<small>Paired recommendation</small>' : ""}</span>
+                  <span aria-hidden="true">›</span>
+                </button>`).join("")}
+            </details>`).join("")}
+        </section>`).join("");
+      const contextCount = `${results.length} ${results.length === 1 ? "subject or shelf" : "subjects or shelves"}${orientation ? " + orientation read" : ""}`;
+      return `<div class="k-panel-header"><h2 class="font-serif-editorial">Search results</h2><div class="k-panel-meta">${total} book ${total === 1 ? "placement" : "placements"} across ${contextCount}</div></div>
+        ${total ? `<div class="k-search-results">${orientationRow}${groupMarkup}</div>` : '<div class="k-empty">No books or subjects matched. Try a different title, author, subject or broader search scope.</div>'}`;
+    }
+
+    function renderKnowledge() {
+      const select = document.getElementById("poly-scale-filter");
+      const scale = select?.value || "CURRICULUM";
+      const section = syncKnowledgeSectionUI(scale);
+      const collection = KNOWLEDGE_COLLECTIONS.find(c=>c.scale === scale);
+      const scope = collection ? knowledgeSubjectsFor(collection) : DATA.polymath51.filter(s=>knowledgeCollectionFor(s)?.section === section);
+      const input = document.getElementById("poly-search-input");
+      const query = (input?.value || "").trim().toLowerCase();
+      const searchScope = document.getElementById("knowledge-search-scope");
+      if (searchScope) searchScope.value = STATE.knowledgeSearchScope === "all" ? "all" : "collection";
+      const clear = document.getElementById("knowledge-clear-search");
+      if (clear) clear.hidden = !query;
+      const activeSubject = DATA.polymath51.find(s=>s.id === STATE.selectedSubjectId && scope.includes(s));
+      const searchDetail = Boolean(query && activeSubject && STATE.knowledgeSearchDetailSubject === activeSubject.id);
+      const searching = Boolean(query && !searchDetail);
+      const searchBase = query && STATE.knowledgeSearchScope === "all" ? DATA.polymath51 : scope;
+      if (STATE.polyCluster !== "ALL" && !searchBase.some(s=>knowledgeDomainFor(s)===STATE.polyCluster)) STATE.polyCluster = "ALL";
+      const domain = STATE.polyCluster || "ALL";
+      const filtered = searchBase.filter(s=>domain === "ALL" || knowledgeDomainFor(s)===domain);
+      const results = query ? filtered.map(s=>knowledgeMatch(s,query)).filter(r=>r.books.length) : [];
+      const orientationBook = POLYMATH_ORIENTATION_BOOK;
+      const showOrientation = searching && domain === "ALL" && (STATE.knowledgeSearchScope === "all" || !collection && section === "curriculum")
+        && [orientationBook.title,orientationBook.author,orientationBook.year,orientationBook.why].some(value=>String(value).toLowerCase().includes(query));
+      const subjects = query ? results.map(r=>r.subject) : filtered;
+      const stage = document.getElementById("poly-stage-filter");
+      const showStage = !searching && activeSubject?.knowledgeLayer === "world";
+      if (stage) {
+        stage.classList.toggle("hidden",!showStage);
+        if (!activeSubject || !["mastery","world"].includes(activeSubject.knowledgeLayer) || searching) stage.value="ALL";
+      }
+      const stageFilter = stage?.value || "ALL";
+      const workspace = document.getElementById("knowledge-workspace");
+      if (workspace) {
+        workspace.dataset.mobileView = STATE.knowledgeMobileView || (activeSubject ? "subject" : "browse");
+        workspace.dataset.hasSubject = String(Boolean(activeSubject && !searching));
+        workspace.dataset.searching = String(searching);
+      }
+      const breadcrumbCollection = activeSubject && !searching ? knowledgeCollectionFor(activeSubject) : collection;
+      renderKnowledgeBreadcrumb(section,breadcrumbCollection,activeSubject,searching);
+      const back = document.getElementById("knowledge-back-to-subjects");
+      if (back) {
+        back.hidden = !activeSubject || searching;
+        back.dataset.returnSearch = String(searchDetail);
+        back.textContent = searchDetail ? "← Search results" : "← Browse subjects";
+      }
+      const clusterPills = document.getElementById("poly-cluster-pills");
+      if (clusterPills) clusterPills.innerHTML = domain !== "ALL" ? `<button type="button" class="alx-pill active" onclick="filterKnowledgeDomain('ALL')">${escapeHtml(domain)} ×</button>` : "";
+      const panel = document.getElementById("poly-active-subject-panel");
+      if (!panel) return;
+      const savedDetails = new Map([...panel.querySelectorAll?.("details[id]") || []].map(d=>[d.id,d.open]));
+      renderKnowledgeDirectory(subjects,activeSubject?.id,searching);
+      const books = activeSubject ? (query ? (results.find(r=>r.subject.id===activeSubject.id)?.books || activeSubject.books) : activeSubject.books).filter(b=>stageFilter === "ALL" || b.stage===stageFilter) : [];
       const badge = document.getElementById("knowledge-count-badge");
       if (badge) {
-        badge.textContent = `Showing ${filteredSubjects.length} Subjects · ${totalBooksShown} Curated Books`;
+        if (query) badge.textContent = `${results.length} matching ${results.length === 1 ? "subject" : "subjects"} · ${results.reduce((n,r)=>n+r.books.length,0) + (showOrientation ? 1 : 0)} book placements${showOrientation ? " · Start Here" : ""}`;
+        else if (activeSubject) badge.textContent = `${books.length} of ${activeSubject.books.length} books`;
+        else badge.textContent = `${subjects.length} subjects & shelves · ${knowledgeStats(subjects).books} book placements`;
       }
-
-      const listEl = document.getElementById("poly-subject-list");
-      const panelEl = document.getElementById("poly-active-subject-panel");
-      if (!listEl || !panelEl) return;
-
-      if (filteredSubjects.length === 0) {
-        listEl.innerHTML = `<div class="p-4 text-xs alx-text-muted">No subjects match your filter.</div>`;
-        panelEl.innerHTML = `<div class="p-6 text-sm alx-text-muted">Reset the subject filters above to inspect a learning pathway.</div>`;
-        return;
-      }
-
-      const activeSubj = filteredSubjects.find(s => s.id === STATE.selectedSubjectId) || filteredSubjects[0];
-      STATE.selectedSubjectId = activeSubj.id;
-
-      listEl.innerHTML = filteredSubjects.map(s => `
-        <button type="button" onclick="selectPolymathSubject('${escapeHtml(s.id)}')" class="w-full text-left p-3 rounded-xl transition flex items-start justify-between gap-2 ${s.id === activeSubj.id ? 'alx-surface border border-[var(--border-strong)]' : 'hover:bg-[var(--bg-surface)]'}">
-          <div>
-            <div class="text-[11px] alx-text-muted">${["world", "foundational-108"].includes(s.knowledgeLayer) ? `${String(s.order).padStart(2,"0")} · ` : ""}${escapeHtml(domainFor(s))}</div>
-            <div class="font-serif-editorial text-lg font-bold leading-snug">${escapeHtml(s.subject)}</div>
-          </div>
-          <span class="alx-badge shrink-0">${s.books.length} Books</span>
-        </button>
-      `).join("");
-
-      // Display each book's position in the selected subject, stable across filters;
-      // sourcePosition is provenance in the larger ReadingAtlas list and may skip numbers.
-      const isAtlas = activeSubj.knowledgeLayer === "foundational-108";
-      const booksToShow = activeSubj.books.filter(b => {
-        if (isAtlas) return true;
-        if (stageFilter !== "ALL" && b.stage !== stageFilter) return false;
-        if (q && !(activeSubj.subject.toLowerCase().includes(q)) && !(b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || (b.why || "").toLowerCase().includes(q))) return false;
-        return true;
-      });
-
-      // Group books by the 5 stages for clear curriculum visualization
-      const stagesOrder = [
-        "1. Orientation",
-        "2. Foundations",
-        "3. Core Understanding",
-        "4. Advanced Study",
-        "5. Mastery / Research"
-      ];
-
-      panelEl.innerHTML = `
-        <div class="space-y-3 border-b border-[var(--border-subtle)] pb-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="alx-badge">${escapeHtml(activeSubj.knowledgeLayer === "mastery" ? "Mastery Pathway" : activeSubj.knowledgeLayer === "world" ? "Explore Knowledge" : isAtlas ? "Foundational Atlas" : activeSubj.knowledgeLayer === "great-nonfiction" ? "Great Nonfiction" : "Recent Nonfiction")}</span>
-            <span class="alx-badge">${escapeHtml(domainFor(activeSubj))}</span>
-            <span class="alx-badge">${escapeHtml(activeSubj.pathwayScale)}</span>
-          </div>
-          <h2 class="font-serif-editorial text-2xl sm:text-4xl font-bold">${activeSubj.knowledgeLayer === "world" || isAtlas ? `${String(activeSubj.order).padStart(2,"0")} · ` : ""}${escapeHtml(activeSubj.subject)}</h2>
-          <p class="text-xs sm:text-sm alx-text-secondary leading-relaxed">${isAtlas ? '<strong>Coverage gap:</strong> ' : ''}${escapeHtml(activeSubj.desc || "")}</p>
-          ${isAtlas ? `<div class="text-xs alx-text-muted">Related Alexandria shelves: ${escapeHtml(activeSubj.existingAlexandriaMapping)}</div>` : `<div class="text-xs alx-subtle rounded-lg p-3">
-            <strong>Prerequisites &amp; Study Advice:</strong> ${escapeHtml(activeSubj.prerequisites || "")}
-          </div>`}
-        </div>
-
-        <div class="space-y-6">
-          ${isAtlas ? `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              ${booksToShow.map(b => renderBookCardHTML(b, {topBadge: b.slotLabel, atlas: true})).join("")}
-            </div>
-          ` : activeSubj.knowledgeLayer === "world" ? `
-            <div class="space-y-3">
-              <div class="text-xs alx-text-muted">Read in the original ReadingAtlas order. Each explanation tells you what the book teaches and how it connects to the subject.</div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                ${booksToShow.map(b => `
-                  <div class="space-y-2">
-                    <div class="text-xs font-semibold alx-accent-text">${String(activeSubj.books.indexOf(b)+1).padStart(2,"0")} · ${escapeHtml(b.kind || b.type || "Nonfiction")}</div>
-                    ${renderBookCardHTML(b, {topBadge:b.level || "Essential Read"})}
-                    ${b.bridge ? `<p class="text-xs alx-text-secondary leading-relaxed rounded-lg alx-subtle p-3"><strong>Why it connects:</strong> ${escapeHtml(b.bridge)}</p>` : ""}
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          ` : stagesOrder.map(stg => {
-            const stgBooks = booksToShow.filter(b => b.stage === stg);
-            if (stgBooks.length === 0) return "";
-            return `
-              <div class="space-y-3">
-                <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-1.5">
-                  <span class="font-serif-editorial text-xl font-bold alx-accent-text">${escapeHtml(stg)}</span>
-                  <span class="text-xs alx-text-muted">${stgBooks.length} ${stgBooks.length === 1 ? "Book" : "Books"}</span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  ${stgBooks.map(b => renderBookCardHTML(b, { topBadge: `${b.stageRole}`, extraBadge: b.tier || "" })).join("")}
-                </div>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      `;
+      panel.innerHTML = searching ? renderKnowledgeSearchResults(results,query,showOrientation ? orientationBook : null)
+        : activeSubject && subjects.includes(activeSubject) ? renderKnowledgeSubject(activeSubject,books,stageFilter)
+        : renderKnowledgeOverview(section,collection,subjects);
+      panel.querySelectorAll?.("details[id]").forEach(d=>{ if(savedDetails.has(d.id)) d.open=savedDetails.get(d.id); });
     }
 
     function selectPolymathSubject(subjId) {
-      STATE.selectedSubjectId = subjId;
-      history.replaceState(null, "", `#knowledge/${subjId}`);
-      renderKnowledge();
+      const subject = DATA.polymath51.find(s=>s.id === subjId);
+      if (!subject) return;
+      const collection = knowledgeCollectionFor(subject);
+      if (!collection) return;
+      navigateTo("knowledge",collection.route,subjId);
     }
 
     /* ========================================================================
@@ -4473,7 +5024,8 @@
       const nonfictionLayers = ["great-nonfiction", "recent-nonfiction", "foundational-108"];
       if (STATE.routeMain === "knowledge") {
         // A book listed in both sections follows the section it was opened from.
-        const scale = (document.getElementById("poly-scale-filter") || {}).value || "CURRICULUM";
+        const route = STATE.studioContext?.collection || STATE.studioOrigin?.view?.route || STATE.routeSub;
+        const scale = KNOWLEDGE_ROUTE_SCALES[route] || (document.getElementById("poly-scale-filter") || {}).value || "CURRICULUM";
         const section = knowledgeSectionFor(scale);
         const layers = section === "nonfiction" ? nonfictionLayers : curriculumLayers;
         if (memberships.some(m => layers.includes(m.knowledgeLayer))) return section;
@@ -4500,12 +5052,35 @@
       STATE.activeSynthesisMode = mode;
     }
 
-    function openBookStudio(workId, updateHash = true, initialTab = "overview") {
+    function openBookStudio(workId, updateHash = true, initialTab = "overview", context = null) {
       const b = WORK_BY_ID.get(workId) || STATE.userLibrary[workId];
       if (!b) return;
+      if (!STATE.activeStudioWorkId) {
+        const previousEntry = !updateHash && history.state?.alexandriaStudio;
+        const view = previousEntry?.view || rememberKnowledgeView();
+        const currentHash = window.location.hash;
+        const originHash = previousEntry?.originHash || (currentHash.startsWith("#book/")
+          ? (view ? `#knowledge/${view.route}${view.subject ? `/${view.subject}` : ""}` : `#${STATE.routeMain || "discover"}${STATE.routeSub ? `/${STATE.routeSub}` : ""}${STATE.routeParam ? `/${STATE.routeParam}` : ""}`)
+          : currentHash || "#discover");
+        STATE.studioOrigin = {
+          hash: originHash,
+          view,
+          focus: knowledgeFocusSnapshot(),
+          pushed: Boolean(previousEntry?.pushed || (updateHash && view && currentHash !== `#book/${workId}`))
+        };
+      }
+      const contextSubjectId = context?.subjectId || (STATE.routeMain === "knowledge" ? STATE.routeParam : "");
+      const contextSubject = DATA.polymath51.find(s => s.id === contextSubjectId && s.books.some(item => item.workId === workId));
+      const contextPlacement = contextSubject?.books.find(item => item.workId === workId);
+      const displayBook = contextPlacement ? {...b, ...contextPlacement} : b;
+      STATE.studioContext = contextSubject ? { subjectId: contextSubject.id, collection: KNOWLEDGE_LAYER_ROUTES[contextSubject.knowledgeLayer] } : null;
       STATE.activeStudioWorkId = workId;
       if (updateHash) {
-        history.replaceState(null, "", `#book/${workId}`);
+        const origin = STATE.studioOrigin;
+        const newHash = `#book/${workId}`;
+        const entry = { alexandriaStudio: { originHash: origin.hash, view: origin.view, pushed: origin.pushed, tab: initialTab, context: STATE.studioContext } };
+        if (origin.pushed && !window.location.hash.startsWith("#book/")) history.pushState(entry, "", newHash);
+        else history.replaceState(entry, "", newHash);
       }
 
       const uRec = getUserRecord(workId);
@@ -4519,33 +5094,42 @@
         <span class="alx-badge">${escapeHtml(m.collectionLabel)}${m.subLabel ? ` · ${escapeHtml(m.subLabel)}` : ""}</span>
       `).join("");
 
-      document.getElementById("studio-book-title").textContent = b.title;
+      const originContext = document.getElementById("studio-origin-context");
+      const originCollection = {mastery: "Mastery Pathways", world: "Explore Subjects", "great-nonfiction": "Great Nonfiction", "recent-nonfiction": "Recent Nonfiction", "foundational-108": "Foundational & Eye-Opening Atlas"};
+      originContext.textContent = contextSubject ? `${originCollection[contextSubject.knowledgeLayer]} › ${contextSubject.subject}` : "";
+      originContext.classList.toggle("hidden", !contextSubject);
+      document.getElementById("studio-book-title").textContent = displayBook.title;
       document.getElementById("studio-book-meta").innerHTML = `
-        By <strong>${escapeHtml(b.author)}</strong>${b.year ? ` · Published ${escapeHtml(b.year)}` : ""}
+        By <strong>${escapeHtml(displayBook.author)}</strong>${displayBook.year ? ` · Published ${escapeHtml(displayBook.year)}` : ""}
       `;
 
-      const atlasRecommendation = DATA.polymath51.filter(s => s.knowledgeLayer === "foundational-108")
+      const atlasRecommendation = (contextSubject?.knowledgeLayer === "foundational-108" ? contextPlacement : null) || DATA.polymath51.filter(s => s.knowledgeLayer === "foundational-108")
         .flatMap(s => s.books).find(item => item.workId === workId);
       // Populate Tab 1: Overview & Why Read It
       const ovEl = document.getElementById("stab-panel-overview");
       const authorBtn = b.authorGuideId
-        ? `<button type="button" onclick="closeBookStudio(); openAuthorGuideModal('${escapeHtml(b.authorGuideId)}')" class="alx-btn-secondary px-3 py-1.5 text-xs">Open ${escapeHtml(b.author)} Author Guide →</button>`
+        ? `<button type="button" onclick="closeBookStudio(false); openAuthorGuideModal('${escapeHtml(b.authorGuideId)}')" class="alx-btn-secondary px-3 py-1.5 text-xs">Open ${escapeHtml(b.author)} Author Guide →</button>`
         : "";
-      const directLinkBtn = b.url
-        ? `<a href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer" class="alx-btn-primary px-3.5 py-1.5 text-xs">${escapeHtml(b.linkLabel || "Open External Resource")} ↗</a>`
+      const contextLink = contextPlacement?.url || contextPlacement?.sourceUrl;
+      const directUrl = contextLink || b.url;
+      const directLinkBtn = directUrl
+        ? `<a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" class="alx-btn-primary px-3.5 py-1.5 text-xs">${escapeHtml(contextLink ? contextPlacement.linkLabel || "Source / Edition" : b.linkLabel || "Open External Resource")} ↗</a>`
         : "";
+      const description = contextPlacement || b;
 
       ovEl.innerHTML = `
         <div class="alx-elevated rounded-xl p-4 space-y-2.5">
           <span class="text-xs font-mono-code uppercase alx-accent-text">Editorial Significance &amp; Why Read It</span>
-          <p class="text-sm alx-text-primary leading-relaxed">${escapeHtml(b.note || b.why || b.concept || "Part of the Alexandria curated library.")}</p>
+          <p class="text-sm alx-text-primary leading-relaxed">${escapeHtml(description.note || description.why || description.concept || "Part of the Alexandria curated library.")}</p>
+          ${contextPlacement?.bridge ? `<p class="text-xs alx-text-secondary leading-relaxed"><strong>Why it connects:</strong> ${escapeHtml(contextPlacement.bridge)}</p>` : ""}
+          ${contextPlacement?.recognition ? `<p class="text-xs alx-text-secondary leading-relaxed"><strong>Source recognition:</strong> ${escapeHtml(contextPlacement.recognition)}</p>` : ""}
           ${b.disambiguationNote ? `<div class="text-xs alx-subtle p-2.5 rounded-lg alx-text-muted"><strong>Bibliographic Disambiguation:</strong> ${escapeHtml(b.disambiguationNote)}</div>` : ""}
-          ${b.stage ? `<div class="text-xs alx-accent-text font-medium">${synthesisModeFor(b) === "curriculum" ? "Polymath Curriculum Stage" : "Suggested Reading Stage"}: ${escapeHtml(b.stage)} (${escapeHtml(b.stageRole || "")})</div>` : ""}
+          ${description.stage ? `<div class="text-xs alx-accent-text font-medium">${synthesisModeFor(b) === "curriculum" ? "Polymath Curriculum Stage" : "Suggested Reading Stage"}: ${escapeHtml(description.stage)} (${escapeHtml(description.stageRole || "")})</div>` : ""}
           ${b.sfThemes ? `<div class="flex flex-wrap gap-1.5 pt-1">${b.sfThemes.map(t => `<span class="alx-badge">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
         </div>
         ${atlasRecommendation ? `<div class="alx-elevated rounded-xl p-4 space-y-2.5">
           <span class="text-xs font-mono-code uppercase alx-accent-text">Foundational Atlas · ${escapeHtml(atlasRecommendation.slotLabel)}</span>
-          ${atlasRecommendation !== b ? `<p class="text-sm alx-text-primary leading-relaxed"><strong>Why this recommendation:</strong> ${escapeHtml(atlasRecommendation.why)}</p>` : ""}
+          ${atlasRecommendation !== description ? `<p class="text-sm alx-text-primary leading-relaxed"><strong>Why this recommendation:</strong> ${escapeHtml(atlasRecommendation.why)}</p>` : ""}
           <p class="text-xs alx-text-secondary leading-relaxed"><strong>Limitations:</strong> ${escapeHtml(atlasRecommendation.limitations)}</p>
           <a href="${escapeHtml(atlasRecommendation.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="alx-btn-secondary px-3 py-1.5 text-xs">Atlas source / edition ↗</a>
         </div>` : ""}
@@ -4599,6 +5183,7 @@
 
       switchStudioTab(initialTab);
       modal.classList.remove("hidden");
+      modal.querySelector('[aria-label="Close Book Studio"]')?.focus({ preventScroll: true });
     }
 
     function switchStudioTab(tabId) {
@@ -4611,15 +5196,29 @@
       });
     }
 
-    function closeBookStudio() {
+    function closeBookStudio(restoreRoute = true) {
       const modal = document.getElementById("book-studio-modal");
       if (modal) modal.classList.add("hidden");
+      if (!STATE.activeStudioWorkId) return;
+      const origin = STATE.studioOrigin;
       STATE.activeStudioWorkId = null;
+      STATE.studioOrigin = null;
+      STATE.studioContext = null;
       if (STATE.routeMain === "library") {
         renderLibraryKPIs();
         if (STATE.routeSub === "shelf") renderLibraryShelf();
         else if (STATE.routeSub === "notes") renderMyNotesView();
         else if (STATE.routeSub === "mental-models") renderMentalModelsView();
+      }
+      if (!restoreRoute || !origin) return;
+      if (origin.view) restoreKnowledgeScroll(origin.view);
+      restoreKnowledgeFocus(origin.focus);
+      if (window.location.hash.startsWith("#book/")) {
+        if (origin.pushed && history.state?.alexandriaStudio?.pushed) {
+          // The origin page is still rendered; suppress a second render when the hash event arrives.
+          STATE.closedStudioOrigin = origin.hash;
+          history.back();
+        } else history.replaceState(null, "", origin.hash);
       }
     }
 
@@ -5083,6 +5682,16 @@
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         openGlobalSearch();
+      } else if (e.key === "Tab" && STATE.activeStudioWorkId) {
+        const modal = document.getElementById("book-studio-modal");
+        const focusable = Array.from(modal.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]'))
+          .filter(el => !el.disabled && el.getClientRects().length > 0);
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first && last) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && document.activeElement === last && first) {
+          e.preventDefault(); first.focus();
+        }
       } else if (e.key === "Escape") {
         closeGlobalSearch();
         closeBookStudio();
@@ -5092,6 +5701,7 @@
       }
     });
 
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.addEventListener("hashchange", handleHashRoute);
 
     window.addEventListener("DOMContentLoaded", () => {

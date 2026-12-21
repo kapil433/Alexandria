@@ -77,6 +77,5 @@ const all=[
 ];
 assert.equal(all.length,2952);
 assert.equal(new Set(all.map(x=>x.workId)).size,2724);
-assert.ok(html.includes('activeSubj.knowledgeLayer === "world" ? \`')||html.includes('activeSubj.knowledgeLayer === "world" ? `'));
-assert.ok(html.includes('Why it connects:'));
+assert.ok(html.includes('id="poly-active-subject-panel"'),'Missing Explore reading panel');
 console.log('PASS: 23 ordered Explore subjects / 208 books; Mastery 264, Great 249, Recent 100 after duplicate merge; 102 author guides');

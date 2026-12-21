@@ -3,19 +3,33 @@
 const fs=require('node:fs');
 const zlib=require('node:zlib');
 const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
 const vm=require('node:vm');
 
 const html=fs.readFileSync('index.html','utf8');
-const b64=html.match(/const PAYLOAD_B64 = "([^"]+)"/)?.[1];
-assert.ok(b64,'Original embedded Alexandria catalogue missing');
-const initial=JSON.parse(zlib.inflateRawSync(Buffer.from(b64,'base64')).toString('utf8'));
 const inputScripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(inputScripts.length,1,'Unexpected embedded application script count');
 new vm.Script(inputScripts[0][1],{filename:'Alexandria index.html'});
-const start=html.indexOf('const NOV_2026_CURATION = ');
-const end=html.indexOf('const NOV_2026_AUDIT = DATA.meta.auditSummary;');
-assert.ok(start>=0 && end>start,'Content bootstrap boundaries missing');
-const actual=(new Function('DATA',html.slice(start,end)+'return DATA;'))(initial);
+
+function readCatalogue(source,includeRegistry=false){
+  const b64=source.match(/const PAYLOAD_B64 = "([^"]+)"/)?.[1];
+  assert.ok(b64,'Original embedded Alexandria catalogue missing');
+  const data=JSON.parse(zlib.inflateRawSync(Buffer.from(b64,'base64')).toString('utf8'));
+  const start=source.indexOf('const NOV_2026_CURATION = ');
+  const end=source.indexOf(includeRegistry?'/* Curated Cross-Disciplinary Mental Models':'const NOV_2026_AUDIT = DATA.meta.auditSummary;');
+  assert.ok(start>=0 && end>start,'Content bootstrap boundaries missing');
+  const result=includeRegistry?'return {DATA,WORK_BY_ID,ALL_PLACEMENTS,WORK_ID_ALIASES,POLYMATH_ORIENTATION_BOOK};':'return DATA;';
+  return new Function('DATA',source.slice(start,end)+result)(data);
+}
+
+const actual=readCatalogue(html);
+const baseline=process.argv.find(arg=>arg.startsWith('--compare='))?.slice('--compare='.length);
+if(baseline){
+  const previous=execFileSync('git',['show',`${baseline}:index.html`],{encoding:'utf8',maxBuffer:16*1024*1024});
+  assert.deepEqual(actual,readCatalogue(previous),`Catalogue content, metadata or reading order differs from ${baseline}`);
+  assert.deepEqual(readCatalogue(html,true),readCatalogue(previous,true),`Canonical registry, cross-listings or orientation book differ from ${baseline}`);
+  console.log(`PASS: entire catalogue and metadata exactly match ${baseline}`);
+}
 const subjects=actual.polymath51;
 const totals=subjects.reduce((n,s)=>n+s.books.length,0);
 assert.equal(subjects.length,97);

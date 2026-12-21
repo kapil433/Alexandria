@@ -1,188 +1,353 @@
 #!/usr/bin/env node
-// Exercise the real Knowledge and book-card renderers without browser dependencies.
+// Regression checks for the Knowledge Explorer. Executes the real inline app against a small DOM/history model.
 // Run from the repository root: node scripts/check-knowledge-numbering.cjs
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const zlib = require('node:zlib');
+const vm = require('node:vm');
+const { TextDecoder, TextEncoder } = require('node:util');
 
-const html = fs.readFileSync('index.html', 'utf8');
-const payload = html.match(/const PAYLOAD_B64 = "([^"]+)"/)?.[1];
-assert.ok(payload, 'Missing base catalogue');
-const DATA = JSON.parse(zlib.inflateRawSync(Buffer.from(payload, 'base64')).toString('utf8'));
-const bootstrapStart = html.indexOf('const NOV_2026_CURATION = ');
-const bootstrapEnd = html.indexOf('const NOV_2026_AUDIT = DATA.meta.auditSummary;');
-assert.ok(bootstrapStart >= 0 && bootstrapEnd > bootstrapStart, 'Missing catalogue bootstrap');
-new Function('DATA', html.slice(bootstrapStart, bootstrapEnd))(DATA);
-
-function functionSource(name, followingName) {
-  const start = html.indexOf(`    function ${name}(`);
-  const end = html.indexOf(`    function ${followingName}(`, start);
-  assert.ok(start >= 0 && end > start, `Missing ${name} renderer`);
-  return html.slice(start, end);
-}
-
-const elements = Object.fromEntries([
-  'poly-scale-filter', 'poly-stage-filter', 'poly-search-input', 'poly-cluster-pills',
-  'knowledge-count-badge', 'poly-subject-list', 'poly-active-subject-panel',
-  'subnav-bar', 'subnav-items', 'knowledge-section-note'
-].map(id => [id, { value: '', innerHTML: '', textContent: '', classList: { toggle() {}, add() {}, remove() {} } }]));
-const document = { getElementById: id => elements[id] || null };
-const STATE = { polyCluster: 'ALL', selectedSubjectId: '' };
-const window = { location: { hash: '' }, scrollTo() {} };
-const history = { replaceState(_state, _title, url) { this.url = url; window.location.hash = url; } };
-const routerStart = html.indexOf('    const SUBNAV_CONFIG = {');
-const routerEnd = html.indexOf('    function renderBookCardHTML(', routerStart);
-assert.ok(routerStart >= 0 && routerEnd > routerStart, 'Missing navigation functions');
-const { renderKnowledge, selectPolymathSubject, escapeHtml, handleHashRoute, setKnowledgeLayerFilter, synthesisModeFor } = new Function(
-  'DATA', 'STATE', 'document', 'history', 'window', 'getUserRecord',
-  functionSource('escapeHtml', 'loadPersistedState') +
-  html.slice(routerStart, routerEnd) +
-  functionSource('renderBookCardHTML', 'hasUserContent') +
-  functionSource('setKnowledgeLayerFilter', 'selectPolymathSubject') +
-  functionSource('selectPolymathSubject', 'toggleDemoLibrary') +
-  functionSource('synthesisModeFor', 'applySynthesisPrompts') +
-  'return { renderKnowledge, selectPolymathSubject, escapeHtml, handleHashRoute, setKnowledgeLayerFilter, synthesisModeFor };'
-)(DATA, STATE, document, history, window, () => null);
-
-const subjects = DATA.polymath51.filter(subject => subject.knowledgeLayer === 'world');
-assert.equal(subjects.length, 23);
-const catalogueBefore = JSON.stringify(DATA);
-const sourcePositions = subjects.map(subject => subject.books.map(book => book.sourcePosition));
-assert.ok(sourcePositions.some(positions => positions.some((position, index) => position !== index + 1)),
-  'The fixture must include sparse original ReadingAtlas positions');
-
-function resetFilters() {
-  elements['poly-scale-filter'].value = 'CORE';
-  elements['poly-stage-filter'].value = 'ALL';
-  elements['poly-search-input'].value = '';
-  STATE.polyCluster = 'ALL';
-}
-
-function displayedBooks() {
-  return [...elements['poly-active-subject-panel'].innerHTML.matchAll(
-    /<div class="text-xs font-semibold alx-accent-text">(\d+) · [\s\S]*?<h3 class="alx-book-title">([\s\S]*?)<\/h3>/g
-  )].map(match => ({ number: match[1], title: match[2] }));
-}
-
-function expectedBooks(subject, books = subject.books) {
-  return books.map(book => ({
-    number: String(subject.books.indexOf(book) + 1).padStart(2, '0'),
-    title: escapeHtml(book.title)
-  }));
-}
-
-resetFilters();
-for (const subject of subjects) {
-  STATE.selectedSubjectId = subject.id;
-  renderKnowledge();
-  assert.deepEqual(displayedBooks(), expectedBooks(subject),
-    `${subject.id}: number every selected book consecutively in its existing order`);
-  assert.ok(elements['poly-active-subject-panel'].innerHTML.includes(
-    `<h2 class="font-serif-editorial text-2xl sm:text-4xl font-bold">${String(subject.order).padStart(2, '0')} · ${escapeHtml(subject.subject)}</h2>`
-  ), `${subject.id}: preserve subject numbering and heading`);
-  assert.deepEqual([...elements['poly-subject-list'].innerHTML.matchAll(
-    /onclick="selectPolymathSubject\('([^']+)'\)"/g
-  )].map(match => match[1]), subjects.map(item => item.id), 'Preserve subject directory order');
-
-  for (const stage of new Set(subject.books.map(book => book.stage))) {
-    elements['poly-stage-filter'].value = stage;
-    renderKnowledge();
-    assert.deepEqual(displayedBooks(), expectedBooks(subject, subject.books.filter(book => book.stage === stage)),
-      `${subject.id}: keep full-path positions when filtering by ${stage}`);
+function createHarness(html){
+  const elements=new Map();
+  const windowListeners=new Map();
+  const storage=new Map();
+  const document={
+    activeElement:null,
+    getElementById:id=>elements.get(id)||null,
+    querySelector:()=>null,
+    querySelectorAll:()=>[],
+    createElement:tag=>makeElement(tag),
+    documentElement:null,
+    addEventListener:()=>{}
+  };
+  const makeElement=id=>{
+    const classes=new Set();
+    const attributes=new Map();
+    return {
+      id,value:'',innerHTML:'',textContent:'',dataset:{},style:{},scrollTop:0,scrollLeft:0,hidden:false,
+      classList:{
+        add(...names){names.forEach(n=>classes.add(n));},
+        remove(...names){names.forEach(n=>classes.delete(n));},
+        contains(name){return classes.has(name);},
+        toggle(name,force){const on=force??!classes.has(name);if(on)classes.add(name);else classes.delete(name);return on;}
+      },
+      setAttribute(name,value){attributes.set(name,String(value));},getAttribute(name){return attributes.get(name)??null;},removeAttribute(name){attributes.delete(name);},
+      querySelector:()=>null,querySelectorAll:()=>[],
+      focus(){document.activeElement=this;},
+      closest:()=>null,matches:()=>false,
+      scrollTo(options){this.scrollTop=options.top??0;this.scrollLeft=options.left??0;},scrollIntoView(){},
+      addEventListener(){},removeEventListener(){}
+    };
+  };
+  for(const match of html.matchAll(/<[^>]+\bid="([\w-]+)"[^>]*>/g)){
+    const el=makeElement(match[1]);
+    const cls=match[0].match(/class="([^"]+)"/);
+    if(cls)el.classList.add(...cls[1].split(/\s+/));
+    elements.set(match[1],el);
   }
-  elements['poly-stage-filter'].value = 'ALL';
+  document.documentElement=makeElement('html');
+  document.body=makeElement('body');
+  document.activeElement=document.body;
+  const window={innerWidth:1280,scrollY:0,scrollX:0,location:{hash:''},
+    addEventListener(name,fn){if(!windowListeners.has(name))windowListeners.set(name,[]);windowListeners.get(name).push(fn);},
+    removeEventListener(){},
+    scrollTo(x,y){if(typeof x==='object'){this.scrollX=x.left??0;this.scrollY=x.top??0;}else{this.scrollX=x??0;this.scrollY=y??0;}},
+    matchMedia(query){return {matches:false,media:query,addEventListener(){},removeEventListener(){}};}
+  };
+  const localStorage={getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,String(val)),removeItem:key=>storage.delete(key)};
+  let cursor=0;
+  let entries=[{state:null,hash:''}];
+  function setEntry(state,hash){entries[cursor]={state,hash};window.location.hash=hash;}
+  function replay(){const entry=entries[cursor];const previous=window.location.hash;window.location.hash=entry.hash;for(const fn of windowListeners.get('popstate')||[])fn({state:entry.state});if(previous!==entry.hash)for(const fn of windowListeners.get('hashchange')||[])fn({oldURL:previous,newURL:entry.hash});}
+  const history={get state(){return entries[cursor].state;},get length(){return entries.length;},
+    pushState(state,_title,hash){entries=entries.slice(0,cursor+1);cursor++;setEntry(state,hash);},
+    replaceState(state,_title,hash){setEntry(state,hash);},
+    back(){if(cursor>0){cursor--;replay();}},forward(){if(cursor<entries.length-1){cursor++;replay();}},go(offset){cursor=Math.max(0,Math.min(entries.length-1,cursor+offset));replay();}
+  };
+  window.history=history;
+  window.document=document;
+  const context=vm.createContext({document,window,history,localStorage,console,TextDecoder,TextEncoder,atob,btoa,
+    requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){},setTimeout:fn=>fn(),clearTimeout(){}});
+  window.requestAnimationFrame=context.requestAnimationFrame;
+  window.setTimeout=context.setTimeout;
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length,1);
+  new vm.Script(scripts[0][1],{filename:'index.html'}).runInContext(context);
+  const run=source=>vm.runInContext(source,context);
+  return {run,elements,window,document,history,storage,context};
+}
 
-  for (const book of subject.books) {
-    elements['poly-search-input'].value = book.title;
-    renderKnowledge();
-    const displayed = displayedBooks();
-    assert.ok(displayed.some(item => item.title === escapeHtml(book.title)),
-      `${subject.id}: title search must include ${book.title}`);
-    for (const item of displayed) {
-      assert.deepEqual(item, expectedBooks(subject).find(candidate => candidate.title === item.title),
-        `${subject.id}: preserve each book's full-path position in search results`);
+const h=createHarness(fs.readFileSync(process.argv[2]||'index.html','utf8'));
+const {run,elements,window,history,document,storage}=h;
+const data=JSON.parse(run('JSON.stringify(DATA)'));
+const before=run('JSON.stringify(DATA)');
+const escape=value=>run(`escapeHtml(${JSON.stringify(value)})`);
+const element=id=>{const el=elements.get(id);assert.ok(el,`Missing ${id}`);return el;};
+const panel=element('poly-active-subject-panel');
+const directory=element('poly-subject-list');
+const search=element('poly-search-input');
+const stages=element('poly-stage-filter');
+const scope=element('knowledge-search-scope');
+const routeByLayer={mastery:'deep',world:'core','great-nonfiction':'great','recent-nonfiction':'recent','foundational-108':'foundational-108'};
+const go=(route,subject='')=>run(`navigateTo('knowledge',${JSON.stringify(route)},${JSON.stringify(subject)})`);
+const routeHash=hash=>{history.replaceState(null,'',hash);run('handleHashRoute()');};
+const titleList=()=>[...panel.innerHTML.matchAll(/<h3 class="alx-book-title k-book-title">([\s\S]*?)<\/h3>/g)].map(m=>m[1]);
+const matchingTitles=()=>[...panel.innerHTML.matchAll(/<button[^>]*class="k-search-book"[^>]*>[\s\S]*?<strong>([\s\S]*?)<\/strong>/g)].map(m=>m[1].replace(/<[^>]*>/g,''));
+const bookNumbers=()=>[...panel.innerHTML.matchAll(/<span class="k-book-number">(\d+)<\/span>/g)].map(m=>m[1]);
+const numbersFor=(subject,books=subject.books)=>books.map(b=>String(subject.books.indexOf(b)+1).padStart(2,'0'));
+const select=subject=>run(`selectPolymathSubject(${JSON.stringify(subject)})`);
+const setQuery=query=>{search.value=query;run(query?'updateKnowledgeSearch()':'clearKnowledgeSearch()');};
+const visibleBooks=subject=>subject.books.map(b=>escape(b.title));
+const directoryIds=()=>[...directory.innerHTML.matchAll(/selectPolymathSubject\('([^']+)'\)/g)].map(m=>m[1]);
+const subjects=data.polymath51;
+const explore=subjects.filter(s=>s.knowledgeLayer==='world');
+const atlas=subjects.filter(s=>s.knowledgeLayer==='foundational-108');
+const masters=subjects.filter(s=>s.knowledgeLayer==='mastery');
+const allRoutes=['curriculum','deep','core','nonfiction','great','recent','foundational-108'];
+
+// All collection routes and both overview routes are accessible without automatically choosing a subject.
+for(const route of allRoutes){
+  go(route);
+  assert.equal(run('STATE.selectedSubjectId'),'');
+  assert.equal(run('STATE.routeSub'),route);
+  assert.equal(window.location.hash,`#knowledge/${route}`);
+  assert.equal(run('STATE.knowledgeMobileView'),'browse');
+  assert.ok(element('subnav-bar').classList.contains('hidden'),'Knowledge uses its own collection nav');
+  assert.ok(element('knowledge-collection-nav').innerHTML.length>0);
+  const selected=subjects.filter(s=>route==='curriculum'?['mastery','world'].includes(s.knowledgeLayer):route==='nonfiction'?['great-nonfiction','recent-nonfiction','foundational-108'].includes(s.knowledgeLayer):routeByLayer[s.knowledgeLayer]===route);
+  const ids=directoryIds();
+  assert.deepEqual([...ids].sort(),selected.map(s=>s.id).sort(),`All subjects in the directory: ${route}`);
+  const groups=new Set(selected.map(s=>`${s.knowledgeLayer}/${s.knowledgeDomain||s.cluster}`));
+  for(const group of groups){
+    const groupIds=selected.filter(s=>`${s.knowledgeLayer}/${s.knowledgeDomain||s.cluster}`===group).map(s=>s.id);
+    assert.deepEqual(ids.filter(id=>groupIds.includes(id)),groupIds,`Original ordering inside ${group}`);
+  }
+}
+
+for(const subject of subjects){
+  const route=routeByLayer[subject.knowledgeLayer];
+  go(route,subject.id);
+  assert.equal(run('STATE.selectedSubjectId'),subject.id);
+  assert.equal(run('STATE.knowledgeMobileView'),'subject');
+  assert.equal(window.location.hash,`#knowledge/${route}/${subject.id}`);
+  assert.ok(panel.innerHTML.includes(escape(subject.subject)),`Selected subject heading: ${subject.id}`);
+  assert.ok(directoryIds().includes(subject.id),`Directory includes selected subject: ${subject.id}`);
+  if(['world','mastery'].includes(subject.knowledgeLayer))assert.deepEqual(bookNumbers(),numbersFor(subject),`Original placement numbers: ${subject.id}`);
+  assert.deepEqual(titleList(),visibleBooks(subject),`All books in original reading order: ${subject.id}`);
+  for(const book of subject.books){
+    assert.ok(panel.innerHTML.includes(escape(book.author)),`${book.workId}: author`);
+    if(book.why)assert.ok(panel.innerHTML.includes(escape(book.why)),`${book.workId}: recommendation`);
+    if(book.bridge)assert.ok(panel.innerHTML.includes(escape(book.bridge)),`${book.workId}: bridge`);
+    for(const field of ['sourceUrl','recognition','translator','disambiguationNote'])if(book[field])assert.ok(panel.innerHTML.includes(escape(book[field])),`${book.workId}: ${field}`);
+    if(book.knowledgeLayer==='foundational-108')for(const field of ['slotLabel','editionDate','cost','why','limitations','alexandriaStatus','sourceUrl']){
+      assert.ok(panel.innerHTML.includes(escape(book[field])),`${book.sourceWorkId}: ${field}`);
     }
   }
-  elements['poly-search-input'].value = '';
 }
 
-elements['poly-search-input'].value = '__no_matching_knowledge_book__';
-renderKnowledge();
-assert.equal(displayedBooks().length, 0, 'Empty search must clear previous book cards');
-assert.ok(elements['poly-subject-list'].innerHTML.includes('No subjects match your filter.'));
-assert.ok(elements['poly-active-subject-panel'].innerHTML.includes('Reset the subject filters'));
+// Grouped directory domain navigation and the mobile browse action preserve context.
+go('foundational-108');
+const domain=atlas[0].knowledgeDomain||atlas[0].cluster;
+run(`filterKnowledgeDomain(${JSON.stringify(domain)})`);
+assert.deepEqual(directoryIds(),atlas.filter(s=>(s.knowledgeDomain||s.cluster)===domain).map(s=>s.id));
+run("filterKnowledgeDomain('ALL')");
+assert.equal(directoryIds().length,54);
+select(atlas[0].id);
+const subjectHash=window.location.hash;
+run('browseKnowledgeSubjects()');
+assert.equal(run('STATE.knowledgeMobileView'),'browse');
+assert.equal(window.location.hash,'#knowledge/foundational-108');
+assert.equal(run('STATE.selectedSubjectId'),'');
+history.back();
+assert.equal(window.location.hash,subjectHash);
+assert.equal(run('STATE.selectedSubjectId'),atlas[0].id);
+assert.equal(run('STATE.knowledgeMobileView'),'subject');
 
-resetFilters();
-for (const subject of [subjects.at(-1), subjects[0]]) {
-  selectPolymathSubject(subject.id);
-  assert.equal(STATE.selectedSubjectId, subject.id);
-  assert.equal(history.url, `#knowledge/${subject.id}`);
-  assert.deepEqual(displayedBooks(), expectedBooks(subject), 'Subject switches start their own sequence');
-}
-
-assert.deepEqual(subjects.map(subject => subject.books.map(book => book.sourcePosition)), sourcePositions,
-  'Rendering must preserve original ReadingAtlas source positions');
-
-const atlas = DATA.polymath51.filter(subject => subject.knowledgeLayer === 'foundational-108');
-assert.equal(atlas.length, 54);
-resetFilters();
-elements['poly-scale-filter'].value = 'FOUNDATIONAL';
-const panel = elements['poly-active-subject-panel'];
-function displayedTitles() {
-  return [...panel.innerHTML.matchAll(/<h3 class="alx-book-title">([\s\S]*?)<\/h3>/g)].map(match => match[1]);
-}
-function directoryIds() {
-  return [...elements['poly-subject-list'].innerHTML.matchAll(/onclick="selectPolymathSubject\('([^']+)'\)"/g)].map(match => match[1]);
-}
-for (const subject of atlas) {
-  STATE.selectedSubjectId = subject.id;
-  renderKnowledge();
-  const expected = subject.books.map(book => escapeHtml(book.title));
-  assert.deepEqual(displayedTitles(), expected, `${subject.id}: both recommendations are visible in order`);
-  assert.deepEqual(directoryIds(), atlas.map(item => item.id), 'Atlas subject order');
-  for (const book of subject.books) {
-    for (const field of ['slotLabel', 'editionDate', 'cost', 'why', 'limitations', 'alexandriaStatus', 'sourceUrl']) {
-      assert.ok(panel.innerHTML.includes(escapeHtml(book[field])), `${book.sourceWorkId}: render ${field}`);
-    }
-    elements['poly-search-input'].value = book.title;
-    renderKnowledge();
-    assert.deepEqual(displayedTitles(), expected, `${subject.id}: searching one book retains the complete pair`);
+// Check Explore ordering and matching book positions.
+for(const subject of explore){
+  go('core',subject.id);
+  for(const [index,book] of subject.books.entries()){
+    setQuery(book.title);
+    assert.ok(matchingTitles().includes(escape(book.title)),`Explore search for ${book.title}`);
+    select(subject.id);
+    const displayed=titleList();
+    assert.ok(displayed.includes(escape(book.title)),`Open matching subject for ${book.title}`);
+    assert.equal(bookNumbers()[displayed.indexOf(escape(book.title))],numbersFor(subject)[index],`Filtered book keeps its original number: ${book.title}`);
+    setQuery('');
   }
-  elements['poly-search-input'].value = '';
+}
+// Keep both cards in each Atlas pair even if search terms match one recommendation.
+for(const subject of atlas){
+  go('foundational-108',subject.id);
+  for(const book of subject.books){
+    setQuery(book.title);
+    assert.ok(visibleBooks(subject).every(title=>matchingTitles().includes(title)),`Atlas search retains both recommendations: ${book.title}`);
+    select(subject.id);
+    assert.deepEqual(titleList(),visibleBooks(subject),`Open matching Atlas subject: ${book.title}`);
+    setQuery('');
+  }
 }
 
-for (const cluster of new Set(atlas.map(subject => subject.cluster))) {
-  STATE.polyCluster = cluster;
-  renderKnowledge();
-  assert.deepEqual(directoryIds(), atlas.filter(subject => subject.cluster === cluster).map(subject => subject.id), 'Filter by Atlas cluster');
+// Mastery filters show only the selected stage, preserving source positions/order.
+const mastery=masters[0];
+go('deep',mastery.id);
+for(const stage of new Set(mastery.books.map(b=>b.stage))){
+  stages.value=stage;
+  run('renderKnowledge()');
+  const filtered=mastery.books.filter(b=>b.stage===stage);
+  assert.deepEqual(titleList(),filtered.map(b=>escape(b.title)),`Stage ${stage}`);
+  assert.deepEqual(bookNumbers(),numbersFor(mastery,filtered),`Stage ${stage}: preserve original placement numbers`);
 }
-STATE.polyCluster = 'ALL';
-elements['poly-search-input'].value = '__no_matching_atlas_book__';
-renderKnowledge();
-assert.equal(displayedTitles().length, 0, 'Empty Atlas search clears the panel');
-assert.equal(directoryIds().length, 0, 'Empty Atlas search clears the directory');
-elements['poly-search-input'].value = '';
-selectPolymathSubject(atlas.at(-1).id);
-assert.equal(STATE.selectedSubjectId, atlas.at(-1).id);
-assert.ok(history.url.endsWith(`/${atlas.at(-1).id}`), 'Atlas subjects have shareable links');
-assert.deepEqual(displayedTitles(), atlas.at(-1).books.map(book => escapeHtml(book.title)));
+stages.value='ALL';run('renderKnowledge()');
 
-for (const hash of [`#knowledge/foundational-108/${atlas[0].id}`, `#knowledge/${atlas[0].id}`]) {
-  window.location.hash = hash;
-  handleHashRoute();
-  assert.equal(STATE.routeMain, 'knowledge');
-  assert.equal(STATE.selectedSubjectId, atlas[0].id, `Deep link opens ${atlas[0].id}`);
-  assert.deepEqual(displayedTitles(), atlas[0].books.map(book => escapeHtml(book.title)));
+// Verify search scopes and without-match state.
+go('core');
+const atlasSearch=atlas[0].books[0].title;
+setQuery(atlasSearch);
+assert.equal(matchingTitles().length,0,'Atlas-only title should not be returned by collection-only search');
+run("updateKnowledgeSearchScope('all')");
+assert.ok(matchingTitles().includes(escape(atlasSearch)),'All Knowledge search reaches the Atlas');
+assert.equal(scope.value,'all');
+assert.equal(element('knowledge-clear-search').hidden,false);
+setQuery('The Polymath: A Cultural History');
+assert.match(panel.innerHTML,/Start Here · Polymath Curriculum/,'All Knowledge search includes the curriculum orientation read');
+assert.match(panel.innerHTML,/thepolymathaculturalhistoryfromleonardodavincitosusansontag__peterburke/);
+setQuery('__no_matching_knowledge_book__');
+assert.equal(matchingTitles().length,0,'No match clears previous results');
+assert.equal(directoryIds().length,0,'No match clears directory');
+assert.match(panel.innerHTML,/No books or subjects matched/);
+setQuery('');
+assert.equal(element('knowledge-clear-search').hidden,true);
+run("updateKnowledgeSearchScope('collection')");
+
+// Explicit collection and old subject-only links continue to resolve.
+for(const subject of [masters[0],explore[0],atlas[0],subjects.find(s=>s.knowledgeLayer==='great-nonfiction'),subjects.find(s=>s.knowledgeLayer==='recent-nonfiction')]){
+  for(const hash of [`#knowledge/${routeByLayer[subject.knowledgeLayer]}/${subject.id}`,`#knowledge/${subject.id}`,`#knowledge/all/${subject.id}`]){
+    routeHash(hash);
+    assert.equal(run('STATE.selectedSubjectId'),subject.id);
+    assert.equal(run('STATE.routeSub'),routeByLayer[subject.knowledgeLayer]);
+    assert.deepEqual(titleList(),visibleBooks(subject),hash);
+  }
 }
-setKnowledgeLayerFilter('FOUNDATIONAL');
-assert.equal(elements['poly-scale-filter'].value, 'FOUNDATIONAL');
-assert.equal(window.location.hash, '#knowledge/foundational-108');
-assert.equal(directoryIds().length, 54);
-const crossListed = { collections: [{ knowledgeLayer: 'mastery' }, { knowledgeLayer: 'foundational-108' }] };
-assert.equal(synthesisModeFor(crossListed), 'nonfiction', 'Atlas uses nonfiction synthesis prompts even for cross-listed books');
-setKnowledgeLayerFilter('CORE');
-assert.equal(synthesisModeFor(crossListed), 'curriculum', 'Curriculum retains its synthesis prompts');
-assert.equal(directoryIds().length, 23);
 
-assert.equal(JSON.stringify(DATA), catalogueBefore, 'Numbering must not mutate the catalogue');
-console.log('PASS: 23 Explore subjects / 208 numbered books; 54 Atlas subjects / 108 paired recommendations; numbering, source metadata, cluster and search filtering, and subject switches preserved');
+// Browser Back/Forward must retain the selected collection, subject, search and scroll state.
+const atlasSubject=atlas[0];
+go('foundational-108',atlasSubject.id);
+setQuery(atlasSubject.books[0].title);
+window.scrollY=240;directory.scrollTop=100;
+const origin=window.location.hash;
+go('great');
+history.back();
+assert.equal(run('STATE.selectedSubjectId'),atlasSubject.id);
+assert.equal(window.location.hash,origin);
+assert.equal(search.value,atlasSubject.books[0].title);
+assert.equal(window.scrollY,240);
+assert.equal(directory.scrollTop,100);
+history.forward();
+assert.equal(run('STATE.routeSub'),'great');
+history.back();
+assert.equal(run('STATE.selectedSubjectId'),atlasSubject.id);
+
+// Independent browser-history entries for the same subject retain distinct search contexts.
+go('foundational-108');
+setQuery('code');
+select(atlasSubject.id);
+window.scrollY=160;
+directory.scrollTop=40;
+go('foundational-108');
+setQuery('coding');
+select(atlasSubject.id);
+window.scrollY=280;
+directory.scrollTop=90;
+history.back();
+assert.equal(run('STATE.selectedSubjectId'),'');
+assert.equal(search.value,'coding');
+history.back();
+assert.equal(run('STATE.selectedSubjectId'),atlasSubject.id);
+assert.equal(search.value,'code','Earlier history entry retains its original query');
+assert.equal(window.scrollY,160);
+assert.equal(directory.scrollTop,40);
+history.forward();
+history.forward();
+assert.equal(search.value,'coding','Later history entry retains its own query');
+assert.equal(window.scrollY,280);
+assert.equal(directory.scrollTop,90);
+setQuery('');
+
+// Opening and closing a book restores its context and retains a canonical shared reading record.
+const recurring=atlas.flatMap(s=>s.books.map(b=>[s,b])).find(([s,b])=>b.collections?.some(c=>c.knowledgeLayer==='mastery') && b.collections?.some(c=>c.knowledgeLayer==='foundational-108'));
+assert.ok(recurring,'Need at least one shared Mastery/Atlas book');
+const [sharedSubject,sharedBook]=recurring;
+go('foundational-108',sharedSubject.id);
+setQuery(sharedBook.title);select(sharedSubject.id);
+window.scrollY=240;directory.scrollTop=100;search.focus();
+const originHash=window.location.hash;
+run(`openBookStudio(${JSON.stringify(sharedBook.workId)})`);
+assert.equal(run('STATE.activeStudioWorkId'),sharedBook.workId);
+assert.equal(run('STATE.activeSynthesisMode'),'nonfiction');
+assert.equal(element('studio-book-title').textContent,sharedBook.title);
+assert.ok(element('studio-origin-context').textContent.includes(sharedSubject.subject));
+assert.ok(element('stab-panel-overview').innerHTML.includes(escape(sharedBook.why)));
+assert.ok(element('stab-panel-edition').innerHTML.includes(escape(sharedBook.editionDate)));
+assert.equal(window.location.hash,`#book/${sharedBook.workId}`);
+run(`quickToggleWantToRead(${JSON.stringify(sharedBook.workId)})`);
+assert.equal(run(`STATE.userLibrary[${JSON.stringify(sharedBook.workId)}].status`),'Want to Read');
+element('studio-note-text').value='Preserved note for the shared work.';
+element('studio-note-type').value='Core Insight';
+element('studio-note-mode').value='Paraphrase';
+run('saveStudioNote()');
+element('studio-sum-thesis').value='Preserved personal synthesis.';
+run('autoSaveStudioSummary()');
+run('closeBookStudio()');
+assert.equal(run('STATE.activeStudioWorkId'),null);
+assert.equal(window.location.hash,originHash);
+assert.equal(search.value,sharedBook.title);
+assert.equal(window.scrollY,240);
+assert.equal(directory.scrollTop,100);
+assert.equal(document.activeElement,search,'Studio close restores focus');
+history.forward();
+assert.equal(run('STATE.activeStudioWorkId'),sharedBook.workId);
+assert.equal(run('STATE.activeSynthesisMode'),'nonfiction');
+history.back();
+assert.equal(run('STATE.activeStudioWorkId'),null);
+assert.equal(window.location.hash,originHash);
+const sharedMaster=masters.find(s=>s.books.some(b=>b.workId===sharedBook.workId));
+assert.ok(sharedMaster);
+go('deep',sharedMaster.id);
+run(`openBookStudio(${JSON.stringify(sharedBook.workId)})`);
+assert.equal(run('STATE.activeSynthesisMode'),'curriculum');
+const masteryPlacement=sharedMaster.books.find(b=>b.workId===sharedBook.workId);
+assert.ok(element('studio-origin-context').textContent.includes(sharedMaster.subject));
+assert.ok(element('stab-panel-overview').innerHTML.includes(escape(masteryPlacement.why)));
+assert.equal(run(`STATE.userLibrary[${JSON.stringify(sharedBook.workId)}].status`),'Want to Read');
+assert.match(element('studio-notes-list').innerHTML,/Preserved note for the shared work/);
+assert.equal(element('studio-sum-thesis').value,'Preserved personal synthesis.');
+run('closeBookStudio()');
+
+// Cross-collection search passes the selected placement, so one shared work retains its context-specific prompts.
+go('curriculum');
+run("updateKnowledgeSearchScope('all')");setQuery(sharedBook.title);
+const searchHash=window.location.hash;
+run(`openBookStudio(${JSON.stringify(sharedBook.workId)},true,'overview',{subjectId:${JSON.stringify(sharedSubject.id)},collection:'foundational-108'})`);
+assert.equal(run('STATE.activeSynthesisMode'),'nonfiction');
+run('closeBookStudio()');
+assert.equal(window.location.hash,searchHash);
+assert.equal(search.value,sharedBook.title);
+assert.equal(scope.value,'all');
+setQuery('');run("updateKnowledgeSearchScope('collection')");
+const persisted=JSON.parse(storage.get('alexandria_polymath_atlas_v1'));
+assert.equal(persisted.userLibrary[sharedBook.workId].status,'Want to Read');
+assert.equal(persisted.userLibrary[sharedBook.workId].notes[0].text,'Preserved note for the shared work.');
+assert.equal(persisted.userLibrary[sharedBook.workId].summary.thesis,'Preserved personal synthesis.');
+assert.equal(run('JSON.stringify(DATA)'),before,'Render and reading actions must not mutate catalogue');
+const reload=createHarness(fs.readFileSync(process.argv[2]||'index.html','utf8'));
+reload.storage.set('alexandria_polymath_atlas_v1',JSON.stringify(persisted));
+reload.run('loadPersistedState()');
+assert.equal(reload.run(`STATE.userLibrary[${JSON.stringify(sharedBook.workId)}].notes[0].text`),'Preserved note for the shared work.');
+reload.history.replaceState(null,'',`#book/${sharedBook.workId}`);
+reload.run('handleHashRoute()');
+assert.equal(reload.run('STATE.activeStudioWorkId'),sharedBook.workId,'Direct book link opens the existing canonical work');
+assert.match(reload.elements.get('studio-notes-list').innerHTML,/Preserved note for the shared work/);
+reload.run('closeBookStudio()');
+assert.equal(reload.window.location.hash,'#discover','Closing a standalone book link returns to Discover');
+assert.equal(reload.run('STATE.activeStudioWorkId'),null);
+console.log('PASS: all 97 Knowledge subjects; reading order, metadata, routes, search, stage filters, Studio context, notes, synthesis and canonical reading state preserved');
