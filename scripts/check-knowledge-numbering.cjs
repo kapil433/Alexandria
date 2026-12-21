@@ -150,7 +150,7 @@ const domain=atlas[0].knowledgeDomain||atlas[0].cluster;
 run(`filterKnowledgeDomain(${JSON.stringify(domain)})`);
 assert.deepEqual(directoryIds(),atlas.filter(s=>(s.knowledgeDomain||s.cluster)===domain).map(s=>s.id));
 run("filterKnowledgeDomain('ALL')");
-assert.equal(directoryIds().length,54);
+assert.equal(directoryIds().length,64);
 select(atlas[0].id);
 const subjectHash=window.location.hash;
 run('browseKnowledgeSubjects()');
@@ -350,4 +350,4 @@ assert.match(reload.elements.get('studio-notes-list').innerHTML,/Preserved note 
 reload.run('closeBookStudio()');
 assert.equal(reload.window.location.hash,'#discover','Closing a standalone book link returns to Discover');
 assert.equal(reload.run('STATE.activeStudioWorkId'),null);
-console.log('PASS: all 97 Knowledge subjects; reading order, metadata, routes, search, stage filters, Studio context, notes, synthesis and canonical reading state preserved');
+console.log('PASS: all 107 Knowledge subjects; reading order, metadata, routes, search, stage filters, Studio context, notes, synthesis and canonical reading state preserved');

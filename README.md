@@ -15,7 +15,7 @@ Alexandria is an interactive digital library bringing together world literature,
 - Individualized author guides
 - Polymath learning pathways and mental models
 
-The atlas currently contains **3,061 catalogue placements** representing **2,801 canonical work IDs**, with intentional overlap across collections. These are catalogue IDs, not independently verified bibliographic editions.
+The atlas currently contains **3,081 catalogue placements** representing **2,813 canonical work IDs**, with intentional overlap across collections. These are catalogue IDs, not independently verified bibliographic editions.
 
 ## Refinements
 
@@ -111,10 +111,18 @@ The **Nonfiction Library** includes a dedicated [Foundational & Eye-Opening Atla
 
 The source contains 108 recommendations. Comparison with the active catalogue identified 32 already-listed works; six more use IDs from the archived Explore subjects to retain any personal records. This adds 76 unique active works. The Atlas retains the source's work-specific edition details and recommendation classifications, even when an existing work is cross-listed. The unchanged source is stored in `data/foundational-atlas-2026.json`. Edition, cost and source claims reflect that recommendation snapshot.
 
-Current catalogue totals: **3,061 placements, 2,801 canonical work IDs**, and **97 Knowledge subjects or shelves with 929 placements** (plus the curriculum orientation read). Mastery, Explore, Great Nonfiction and Recent Nonfiction retain their previously selected reading lists.
+After the initial Atlas import: **3,061 placements, 2,801 canonical work IDs**, and **97 Knowledge subjects or shelves with 929 placements** (plus the curriculum orientation read). Mastery, Explore, Great Nonfiction and Recent Nonfiction retain their previously selected reading lists.
 
 ## December 2026 — Knowledge Explorer interface
 
 The Knowledge Explorer now uses persistent section and collection navigation, contextual breadcrumbs, a grouped subject directory, and a focused reading panel. Mastery pathways retain their five-stage sequence and completed-book progress, Explore retains its numbered reading order, Great and Recent Nonfiction are presented as editorial shelves, and Foundational Atlas recommendations remain paired. Searching can be scoped to the current collection or all Knowledge, including the curriculum orientation read. On phones the directory and selected subject have dedicated views.
 
-Book details use Alexandria's existing fonts, theme palette and Reading Studio. Opening a work preserves its originating subject, search, filters, scroll position and focus, including browser history. Every original catalogue record, source link, canonical work ID and personal reading record format is preserved. To check exact pre-redesign catalogue and registry equality, run `node scripts/check-knowledge-library.cjs --compare=9387a4c`. Run `node scripts/check-knowledge-numbering.cjs` to exercise the new navigation, reading views and storage behavior.
+Book details use Alexandria's existing fonts, theme palette and Reading Studio. Opening a work preserves its originating subject, search, filters, scroll position and focus, including browser history. Every original catalogue record, source link, canonical work ID and personal reading record format is preserved. At the time of the interface redesign, exact catalogue and registry equality was verified against commit `9387a4c`. Run `node scripts/check-knowledge-library.cjs` to check the current source alignment. Run `node scripts/check-knowledge-numbering.cjs` to exercise the new navigation, reading views and storage behavior.
+
+## December 2026 — Foundational Atlas expansion
+
+The Foundational & Eye-Opening Atlas now has **64 subjects and 128 recommendations**. Ten new subject pairs cover Marketing & Customer Strategy, Brand Strategy & Management, Sales & Consultative Selling, Negotiation & Persuasion, Human Nature & Social Behavior, Memory & Learning, Neuroscience of Behavior & Emotion, Non-Dual Philosophy, Media Studies, and World Culture & Global Cultural Traditions. The original Neuroscience & Brain Function pair remains part of the Life, Mind & Bio-Frontiers cluster.
+
+Publisher and academic source links, edition details, access, rationale and limitations are recorded in `data/foundational-atlas-expansion-2026-12.json`. The original 108 recommendations remain in the original source file and maintain their work IDs and relative order. Display numbering is updated to accommodate the new subjects within the existing clusters. Eight recommendations cross-list active works and one reuses an archived work ID, adding 12 unique active works.
+
+Current catalogue totals are 3,081 placements and 2,813 canonical work IDs, including 107 Knowledge subjects or shelves and 949 reading placements (plus the curriculum orientation read).

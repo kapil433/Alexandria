@@ -22,10 +22,10 @@ assert.equal(source.subjects.reduce((n,s)=>n+s.books.length,0),208,'Explore chos
 assert.ok(source.subjects.every(s=>s.books.length>=5&&s.books.length<=10));
 const categories=['mastery','world','great-nonfiction','recent-nonfiction','foundational-108'];
 const groups=Object.fromEntries(categories.map(x=>[x,D.polymath51.filter(s=>s.knowledgeLayer===x)]));
-assert.deepEqual(categories.map(x=>groups[x].length),[9,23,8,3,54]);
-assert.deepEqual(categories.map(x=>groups[x].reduce((n,s)=>n+s.books.length,0)),[264,208,249,100,108]);
-assert.equal(D.polymath51.length,97);
-assert.equal(D.polymath51.reduce((n,s)=>n+s.books.length,0),929);
+assert.deepEqual(categories.map(x=>groups[x].length),[9,23,8,3,64]);
+assert.deepEqual(categories.map(x=>groups[x].reduce((n,s)=>n+s.books.length,0)),[264,208,249,100,128]);
+assert.equal(D.polymath51.length,107);
+assert.equal(D.polymath51.reduce((n,s)=>n+s.books.length,0),949);
 assert.equal(D.authors100.length,102);
 assert.equal(D.legacyExploreSubjectArchive.length,55,'Previous Explore subjects should remain archived');
 for(let i=0;i<23;i++){
