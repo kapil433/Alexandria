@@ -15,7 +15,7 @@ Alexandria is an interactive digital library bringing together world literature,
 - Individualized author guides
 - Polymath learning pathways and mental models
 
-The atlas currently contains **2,984 catalogue placements** representing **2,789 canonical work IDs**, with intentional overlap across collections. These are catalogue IDs, not independently verified bibliographic editions.
+The atlas currently contains **3,061 catalogue placements** representing **2,801 canonical work IDs**, with intentional overlap across collections. These are catalogue IDs, not independently verified bibliographic editions.
 
 ## Refinements
 
@@ -103,4 +103,12 @@ The CSS, original embedded catalogue, personal reading notes/storage, and the se
 - **Different synthesis questions.** In the reading studio, curriculum books ask what problem the ideas solve, which models you can now use, and where they transfer to other fields. Nonfiction Library books, essays and Indian nonfiction ask for the thesis and evidence, the strongest criticism, and what changed in your thinking. Fiction keeps the general prompts. Answers are stored in the same three summary fields, so saved work and backups are unaffected.
 - **Start Here.** Peter Burke's *The Polymath: A Cultural History from Leonardo da Vinci to Susan Sontag* (Yale, 2020) is the curriculum's orientation read.
 
-Current totals: **2,953 placements and 2,725 unique works**; Knowledge has 43 subjects and 821 placements (Mastery 264, Explore 208, Great Nonfiction 249, Recent Nonfiction 100). Run `node scripts/check-duplicate-books.cjs` to verify that no book appears under two IDs. (`scripts/check-atlas-curation.cjs` still asserts the November 2026 snapshot and was already failing before this change.)
+After the December duplicate consolidation: **2,953 placements and 2,725 unique works**; Knowledge has 43 subjects and 821 placements (Mastery 264, Explore 208, Great Nonfiction 249, Recent Nonfiction 100). Run `node scripts/check-duplicate-books.cjs` to verify that no book appears under two IDs. (`scripts/check-atlas-curation.cjs` still asserts the November 2026 snapshot and was already failing before this change.)
+
+## December 2026 — Foundational & Eye-Opening Atlas
+
+The **Nonfiction Library** includes a dedicated [Foundational & Eye-Opening Atlas](https://kapil433.github.io/Alexandria/#knowledge/foundational-108), based on the supplied December 21, 2026 recommendation set. All 54 subjects are grouped into seven thematic clusters, with one foundational recommendation and one engaging companion per subject. Each pair includes edition or maintenance details, access information, a source link, rationale and limitations. The Atlas is searchable by subject and book, and uses the existing reading studio, personal notes and shelf.
+
+The source contains 108 recommendations. Comparison with the active catalogue identified 32 already-listed works; six more use IDs from the archived Explore subjects to retain any personal records. This adds 76 unique active works. The Atlas retains the source's work-specific edition details and recommendation classifications, even when an existing work is cross-listed. The unchanged source is stored in `data/foundational-atlas-2026.json`. Edition, cost and source claims reflect that recommendation snapshot.
+
+Current catalogue totals: **3,061 placements, 2,801 canonical work IDs**, and **97 Knowledge subjects or shelves with 929 placements** (plus the curriculum orientation read). Mastery, Explore, Great Nonfiction and Recent Nonfiction retain their previously selected reading lists.

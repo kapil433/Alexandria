@@ -23,19 +23,26 @@ function functionSource(name, followingName) {
 
 const elements = Object.fromEntries([
   'poly-scale-filter', 'poly-stage-filter', 'poly-search-input', 'poly-cluster-pills',
-  'knowledge-count-badge', 'poly-subject-list', 'poly-active-subject-panel'
-].map(id => [id, { value: '', innerHTML: '', textContent: '' }]));
+  'knowledge-count-badge', 'poly-subject-list', 'poly-active-subject-panel',
+  'subnav-bar', 'subnav-items', 'knowledge-section-note'
+].map(id => [id, { value: '', innerHTML: '', textContent: '', classList: { toggle() {}, add() {}, remove() {} } }]));
 const document = { getElementById: id => elements[id] || null };
 const STATE = { polyCluster: 'ALL', selectedSubjectId: '' };
-const history = { replaceState(_state, _title, url) { this.url = url; } };
-const { renderKnowledge, selectPolymathSubject, escapeHtml } = new Function(
-  'DATA', 'STATE', 'document', 'history', 'getUserRecord',
+const window = { location: { hash: '' }, scrollTo() {} };
+const history = { replaceState(_state, _title, url) { this.url = url; window.location.hash = url; } };
+const routerStart = html.indexOf('    const SUBNAV_CONFIG = {');
+const routerEnd = html.indexOf('    function renderBookCardHTML(', routerStart);
+assert.ok(routerStart >= 0 && routerEnd > routerStart, 'Missing navigation functions');
+const { renderKnowledge, selectPolymathSubject, escapeHtml, handleHashRoute, setKnowledgeLayerFilter, synthesisModeFor } = new Function(
+  'DATA', 'STATE', 'document', 'history', 'window', 'getUserRecord',
   functionSource('escapeHtml', 'loadPersistedState') +
+  html.slice(routerStart, routerEnd) +
   functionSource('renderBookCardHTML', 'hasUserContent') +
   functionSource('setKnowledgeLayerFilter', 'selectPolymathSubject') +
   functionSource('selectPolymathSubject', 'toggleDemoLibrary') +
-  'return { renderKnowledge, selectPolymathSubject, escapeHtml };'
-)(DATA, STATE, document, history, () => null);
+  functionSource('synthesisModeFor', 'applySynthesisPrompts') +
+  'return { renderKnowledge, selectPolymathSubject, escapeHtml, handleHashRoute, setKnowledgeLayerFilter, synthesisModeFor };'
+)(DATA, STATE, document, history, window, () => null);
 
 const subjects = DATA.polymath51.filter(subject => subject.knowledgeLayer === 'world');
 assert.equal(subjects.length, 23);
@@ -115,5 +122,67 @@ for (const subject of [subjects.at(-1), subjects[0]]) {
 
 assert.deepEqual(subjects.map(subject => subject.books.map(book => book.sourcePosition)), sourcePositions,
   'Rendering must preserve original ReadingAtlas source positions');
+
+const atlas = DATA.polymath51.filter(subject => subject.knowledgeLayer === 'foundational-108');
+assert.equal(atlas.length, 54);
+resetFilters();
+elements['poly-scale-filter'].value = 'FOUNDATIONAL';
+const panel = elements['poly-active-subject-panel'];
+function displayedTitles() {
+  return [...panel.innerHTML.matchAll(/<h3 class="alx-book-title">([\s\S]*?)<\/h3>/g)].map(match => match[1]);
+}
+function directoryIds() {
+  return [...elements['poly-subject-list'].innerHTML.matchAll(/onclick="selectPolymathSubject\('([^']+)'\)"/g)].map(match => match[1]);
+}
+for (const subject of atlas) {
+  STATE.selectedSubjectId = subject.id;
+  renderKnowledge();
+  const expected = subject.books.map(book => escapeHtml(book.title));
+  assert.deepEqual(displayedTitles(), expected, `${subject.id}: both recommendations are visible in order`);
+  assert.deepEqual(directoryIds(), atlas.map(item => item.id), 'Atlas subject order');
+  for (const book of subject.books) {
+    for (const field of ['slotLabel', 'editionDate', 'cost', 'why', 'limitations', 'alexandriaStatus', 'sourceUrl']) {
+      assert.ok(panel.innerHTML.includes(escapeHtml(book[field])), `${book.sourceWorkId}: render ${field}`);
+    }
+    elements['poly-search-input'].value = book.title;
+    renderKnowledge();
+    assert.deepEqual(displayedTitles(), expected, `${subject.id}: searching one book retains the complete pair`);
+  }
+  elements['poly-search-input'].value = '';
+}
+
+for (const cluster of new Set(atlas.map(subject => subject.cluster))) {
+  STATE.polyCluster = cluster;
+  renderKnowledge();
+  assert.deepEqual(directoryIds(), atlas.filter(subject => subject.cluster === cluster).map(subject => subject.id), 'Filter by Atlas cluster');
+}
+STATE.polyCluster = 'ALL';
+elements['poly-search-input'].value = '__no_matching_atlas_book__';
+renderKnowledge();
+assert.equal(displayedTitles().length, 0, 'Empty Atlas search clears the panel');
+assert.equal(directoryIds().length, 0, 'Empty Atlas search clears the directory');
+elements['poly-search-input'].value = '';
+selectPolymathSubject(atlas.at(-1).id);
+assert.equal(STATE.selectedSubjectId, atlas.at(-1).id);
+assert.ok(history.url.endsWith(`/${atlas.at(-1).id}`), 'Atlas subjects have shareable links');
+assert.deepEqual(displayedTitles(), atlas.at(-1).books.map(book => escapeHtml(book.title)));
+
+for (const hash of [`#knowledge/foundational-108/${atlas[0].id}`, `#knowledge/${atlas[0].id}`]) {
+  window.location.hash = hash;
+  handleHashRoute();
+  assert.equal(STATE.routeMain, 'knowledge');
+  assert.equal(STATE.selectedSubjectId, atlas[0].id, `Deep link opens ${atlas[0].id}`);
+  assert.deepEqual(displayedTitles(), atlas[0].books.map(book => escapeHtml(book.title)));
+}
+setKnowledgeLayerFilter('FOUNDATIONAL');
+assert.equal(elements['poly-scale-filter'].value, 'FOUNDATIONAL');
+assert.equal(window.location.hash, '#knowledge/foundational-108');
+assert.equal(directoryIds().length, 54);
+const crossListed = { collections: [{ knowledgeLayer: 'mastery' }, { knowledgeLayer: 'foundational-108' }] };
+assert.equal(synthesisModeFor(crossListed), 'nonfiction', 'Atlas uses nonfiction synthesis prompts even for cross-listed books');
+setKnowledgeLayerFilter('CORE');
+assert.equal(synthesisModeFor(crossListed), 'curriculum', 'Curriculum retains its synthesis prompts');
+assert.equal(directoryIds().length, 23);
+
 assert.equal(JSON.stringify(DATA), catalogueBefore, 'Numbering must not mutate the catalogue');
-console.log('PASS: 23 Explore subjects / 208 books numbered 01–N; source order, metadata, stage/search positions, empty results and subject switches preserved');
+console.log('PASS: 23 Explore subjects / 208 numbered books; 54 Atlas subjects / 108 paired recommendations; numbering, source metadata, cluster and search filtering, and subject switches preserved');
