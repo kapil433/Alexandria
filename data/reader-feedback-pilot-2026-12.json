@@ -1,0 +1,384 @@
+{
+  "meta": {
+    "checkedAt": "2026-12-22",
+    "description": "Reader feedback pilot for the Foundational & Eye-Opening Atlas. Selected public Hacker News comments were manually reviewed and summarized in original language with the source comment date and edition scope. The sample includes favorable, mixed and critical perspectives. Goodreads links are verified discovery links, and Reddit links are generated as outbound searches. Open Library aggregate ratings are included only where the work and author match and the count is positive.",
+    "coverageNote": "The observations are selected examples from individual public discussions. No platform-wide sample or ranking is inferred. Ratings remain separate from the editorial curriculum and personal reading status.",
+    "sourcePolicies": {
+      "hackerNewsApi": "https://github.com/HackerNews/API",
+      "hackerNewsSearch": "https://hn.algolia.com/api",
+      "hackerNewsTerms": "https://www.ycombinator.com/legal/",
+      "goodreadsDeveloperAccess": "https://www.goodreads.com/group/show/8095-goodreads-developers",
+      "goodreadsTerms": "https://www.goodreads.com/about/terms",
+      "redditApiMigration": "https://support.reddithelp.com/hc/en-us/articles/54353370049684-Changelog-October-8-2026",
+      "openLibraryApi": "https://openlibrary.org/developers/api"
+    }
+  },
+  "works": [
+    {
+      "workId": "designingdataintensiveapplications__martinkleppmann",
+      "title": "Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems",
+      "author": "Martin Kleppmann & Chris Riccomini",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=25988540",
+          "date": "2021-02-01",
+          "stance": "positive",
+          "summary": "A reader found it valuable as a broad introduction to scaling data systems, particularly the references that support deeper study of individual techniques.",
+          "editionScope": "Earlier edition, before the February 2026 second edition."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=32022477",
+          "date": "2022-07-08",
+          "stance": "mixed",
+          "summary": "A reader who had revisited the book several times still recommends learning through real system-design work. They stress project sequencing, migration and risk management alongside technical reading.",
+          "editionScope": "Earlier edition, before the February 2026 second edition."
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/252524759",
+      "openLibrary": {
+        "openLibraryWorkId": "OL19293745W",
+        "rating": 5.0,
+        "count": 5,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL19293745W",
+        "scopeLabel": "earlier-edition listing",
+        "editionScope": "Ratings for the 2017 edition Open Library work record. The recommended 2026 second edition has not been evaluated through this rating snapshot."
+      }
+    },
+    {
+      "workId": "howbrandsgrow__byronsharp",
+      "title": "How Brands Grow: What Marketers Don't Know",
+      "author": "Byron Sharp",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=32791924",
+          "date": "2022-09-10",
+          "stance": "positive",
+          "summary": "A reader values its explanation of marketing patterns across whole markets and suggests pairing it with material about how individual buyers make choices.",
+          "editionScope": "Edition unspecified."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=35069350",
+          "date": "2023-03-08",
+          "stance": "mixed",
+          "summary": "A reader recommends its research-grounded marketing perspective but suggests studying basic terminology first because beginners may struggle with the density and jargon.",
+          "editionScope": "Edition unspecified."
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/9128288-how-brands-grow"
+    },
+    {
+      "workId": "influence__robertbcialdini",
+      "title": "Influence, New and Expanded: The Psychology of Persuasion",
+      "author": "Robert B. Cialdini",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=16010425",
+          "date": "2017-12-26",
+          "stance": "positive",
+          "summary": "A reader includes the book among resources that helped them understand human motives and incentives as part of learning mental models. They emphasize applying those models in practice.",
+          "editionScope": "Earlier edition, before the May 2021 expansion."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=25309966",
+          "date": "2020-12-04",
+          "stance": "positive",
+          "summary": "A reader recommends Cialdini as background psychology that can clarify the techniques covered in dedicated negotiation books.",
+          "editionScope": "Earlier edition, before the May 2021 expansion."
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/56626325-influence-new-and-expanded",
+      "openLibrary": {
+        "openLibraryWorkId": "OL24735974W",
+        "rating": 3.5555555555555554,
+        "count": 9,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL24735974W",
+        "scopeLabel": "expanded-edition listing",
+        "editionScope": "Open Library lists the expanded edition separately from the earlier work. This rating is specific to its expanded-edition work record."
+      }
+    },
+    {
+      "workId": "f108-tidy-first-a-personal-exercise-in-empirical-software-design-2023",
+      "title": "Tidy First?: A Personal Exercise in Empirical Software Design",
+      "author": "Kent Beck",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=41420346",
+          "date": "2024-09-01",
+          "stance": "positive",
+          "summary": "A reader lists it among favorite recent engineering books for its concise explanation of separating code-structure improvements from functional changes and considering their economic trade-offs.",
+          "editionScope": "Original 2023 volume; format unspecified."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=38943691",
+          "date": "2024-01-10",
+          "stance": "mixed",
+          "summary": "A halfway-through reader recommends it to people new to refactoring, finding the principles durable but the techniques elementary and the price high for its length.",
+          "editionScope": "Original 2023 volume; format unspecified."
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/200088821-tidy-first"
+    },
+    {
+      "workId": "thinkinginsystemsaprimer__donellahmeadows",
+      "title": "Thinking in Systems: A Primer",
+      "author": "Donella H. Meadows (ed. Diana Wright)",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=19896154",
+          "date": "2019-05-13",
+          "stance": "positive",
+          "summary": "A reader highlights how it trains attention on feedback mechanisms and recurring system failures, with particular value for understanding unsuccessful policy interventions.",
+          "editionScope": "Edition unspecified."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=22791594",
+          "date": "2020-04-06",
+          "stance": "critical",
+          "summary": "Another reader stopped after the opening chapters because the presentation felt too dry and preferred earlier explanations of systems thinking.",
+          "editionScope": "Edition unspecified; partial read."
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/7347415",
+      "openLibrary": {
+        "openLibraryWorkId": "OL3737036W",
+        "rating": 4.314285714285714,
+        "count": 35,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL3737036W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions."
+      }
+    },
+    {
+      "workId": "complexityaguidedtour__melaniemitchell",
+      "title": "Complexity: A Guided Tour",
+      "author": "Melanie Mitchell",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=22839434",
+          "date": "2020-04-11",
+          "stance": "positive",
+          "summary": "In a discussion spanning cybernetics and related disciplines, a reader recommends Mitchell's book as an introduction to complexity science.",
+          "editionScope": "Edition unspecified."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=16707244",
+          "date": "2018-03-29",
+          "stance": "mixed",
+          "summary": "A reader considers it a useful launching point because it covers many examples and offers further reading, while cautioning that individual topics receive limited depth.",
+          "editionScope": "Edition unspecified."
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/8207901-complexity",
+      "openLibrary": {
+        "openLibraryWorkId": "OL2936542W",
+        "rating": 4.6,
+        "count": 5,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL2936542W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions."
+      }
+    },
+    {
+      "workId": "aiengineeringbuildingapplicationswithfoundationmodels__chiphuyen",
+      "title": "AI Engineering: Building Applications with Foundation Models",
+      "author": "Chip Huyen",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=42691271",
+          "date": "2025-01-13",
+          "stance": "positive",
+          "summary": "A contributor suggests Huyen's textbook as a structured starting resource for newcomers who want to develop understanding before tackling research papers.",
+          "editionScope": "Original 2024–2025 publication."
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=42810295",
+          "date": "2025-01-24",
+          "stance": "positive",
+          "summary": "A contributor recommends it on the strength of an extract about AI agents, while disclosing that they had yet to finish reading the book.",
+          "editionScope": "Original 2024–2025 publication; assessment based on an excerpt."
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/216848047"
+    },
+    {
+      "workId": "behave__robertsapolsky",
+      "title": "Behave: The Biology of Humans at Our Best and Worst",
+      "author": "Robert M. Sapolsky",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=23485929",
+          "date": "2020-06-11",
+          "stance": "positive",
+          "summary": "Recommends Sapolsky's synthesis because it draws on several disciplines to explain the mechanisms underlying consequential human behavior.",
+          "editionScope": "Work-level; edition unspecified"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=25148588",
+          "date": "2020-11-19",
+          "stance": "mixed",
+          "summary": "A reader partway through appreciated the progression from immediate biological mechanisms to evolutionary influences, plus the neuroscience and hormone primers. They flagged a cited psychology experiment as an example of research that may have been superseded.",
+          "editionScope": "Work-level; reader did not identify their edition"
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/36014145-behave",
+      "openLibrary": {
+        "openLibraryWorkId": "OL17835813W",
+        "rating": 3.838709677419355,
+        "count": 31,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL17835813W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions."
+      }
+    },
+    {
+      "workId": "thedawnofeverythinganewhistoryofhumanity__davidgraeberdavidwengrow",
+      "title": "The Dawn of Everything: A New History of Humanity",
+      "author": "David Graeber & David Wengrow",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=30361815",
+          "date": "2022-02-16",
+          "stance": "positive",
+          "summary": "A reader who completed the book valued its challenge to the conventional idea that agriculture inevitably produced hierarchical societies, and praised the range of historical evidence it presents.",
+          "editionScope": "Work-level; edition unspecified"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=40282253",
+          "date": "2024-05-07",
+          "stance": "critical",
+          "summary": "A reader who stopped before finishing questioned the evidence for Indigenous influence on European Enlightenment thinking and felt the treatment of competing scholarly views was dismissive. This was their assessment of the authors' interpretation.",
+          "editionScope": "Work-level; edition unspecified"
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/56269264-the-dawn-of-everything"
+    },
+    {
+      "workId": "seeinglikeastate__jamescscott",
+      "title": "Seeing Like a State: How Certain Schemes to Improve the Human Condition Have Failed",
+      "author": "James C. Scott",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=43563575",
+          "date": "2025-04-03",
+          "stance": "positive",
+          "summary": "Recommends the book as a framework for understanding why centralized organizations simplify complex local realities, sometimes creating inefficient outcomes. The range of historical examples was particularly valuable to this participant.",
+          "editionScope": "Work-level; edition unspecified"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=30609691",
+          "date": "2022-03-09",
+          "stance": "mixed",
+          "summary": "A participant found the book's central insights useful even if some conclusions were questionable, while acknowledging the need to consider historical evidence that contradicts Scott's thesis.",
+          "editionScope": "Work-level; edition unspecified"
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/20186.Seeing_Like_a_State",
+      "openLibrary": {
+        "openLibraryWorkId": "OL26241985W",
+        "rating": 4.285714285714286,
+        "count": 14,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL26241985W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions."
+      }
+    },
+    {
+      "workId": "f108-how-emotions-are-made-the-secret-life-of-the-brain-2017",
+      "title": "How Emotions Are Made: The Secret Life of the Brain",
+      "author": "Lisa Feldman Barrett",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=32097358",
+          "date": "2022-07-14",
+          "stance": "positive",
+          "summary": "Recommends the book to people studying machine learning and affect recognition, particularly for its discussion of why visible expression alone is insufficient to interpret emotion without context.",
+          "editionScope": "Work-level; edition unspecified"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=26726453",
+          "date": "2021-04-07",
+          "stance": "mixed",
+          "summary": "A participant disagreed with much of Barrett's wider treatment but praised the introductory account of how movement, culture, and bodily cues complicate attempts to infer feelings from static photographs.",
+          "editionScope": "Work-level; edition unspecified"
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/26151473-how-emotions-are-made",
+      "openLibrary": {
+        "openLibraryWorkId": "OL19354287W",
+        "rating": 4.428571428571429,
+        "count": 7,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL19354287W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions."
+      }
+    },
+    {
+      "workId": "animmenseworld__edyong",
+      "title": "An Immense World: How Animal Senses Reveal the Hidden Realms Around Us",
+      "author": "Ed Yong",
+      "hackerNews": [
+        {
+          "url": "https://news.ycombinator.com/item?id=39262107",
+          "date": "2024-02-05",
+          "stance": "positive",
+          "summary": "Recommends Yong's survey of animal perception and specifically highlights its chapter on echolocation as useful background for understanding how bats sense their environment.",
+          "editionScope": "Work-level; edition unspecified"
+        },
+        {
+          "url": "https://news.ycombinator.com/item?id=40592695",
+          "date": "2024-06-06",
+          "stance": "positive",
+          "summary": "Suggests the book for a broader account of aquatic animals' sensory worlds, pointing to detection of water motion and electric fields alongside hearing and vision.",
+          "editionScope": "Work-level; edition unspecified"
+        }
+      ],
+      "goodreadsUrl": "https://www.goodreads.com/book/show/61361130-an-immense-world",
+      "openLibrary": {
+        "openLibraryWorkId": "OL25815646W",
+        "rating": 4.5,
+        "count": 2,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL25815646W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions."
+      }
+    },
+    {
+      "workId": "f108-why-we-remember-unlocking-memory-s-power-to-hold-on-to-what-2024",
+      "title": "Why We Remember: Unlocking Memory's Power to Hold on to What Matters",
+      "author": "Charan Ranganath",
+      "goodreadsUrl": "https://www.goodreads.com/book/show/157984962-why-we-remember",
+      "openLibrary": {
+        "openLibraryWorkId": "OL37571170W",
+        "rating": 4.0,
+        "count": 1,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL37571170W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions. This snapshot has a single reader rating."
+      }
+    },
+    {
+      "workId": "theinformationahistoryatheoryaflood__jamesgleick",
+      "title": "The Information: A History, a Theory, a Flood",
+      "author": "James Gleick",
+      "goodreadsUrl": "https://www.goodreads.com/book/show/10515123-the-information",
+      "openLibrary": {
+        "openLibraryWorkId": "OL15586927W",
+        "rating": 4.0,
+        "count": 22,
+        "checkedAt": "2026-12-22",
+        "sourceUrl": "https://openlibrary.org/works/OL15586927W",
+        "scopeLabel": "work-level",
+        "editionScope": "Ratings for this Open Library work across its grouped editions."
+      }
+    }
+  ]
+}

@@ -15,7 +15,7 @@ Alexandria is an interactive digital library bringing together world literature,
 - Individualized author guides
 - Polymath learning pathways and mental models
 
-The atlas currently contains **3,081 catalogue placements** representing **2,813 canonical work IDs**, with intentional overlap across collections. These are catalogue IDs, not independently verified bibliographic editions.
+The atlas currently contains **3,081 catalogue placements** representing **2,812 canonical work IDs**, with intentional overlap across collections. These are catalogue IDs, not independently verified bibliographic editions.
 
 ## Refinements
 
@@ -123,6 +123,14 @@ Book details use Alexandria's existing fonts, theme palette and Reading Studio. 
 
 The Foundational & Eye-Opening Atlas now has **64 subjects and 128 recommendations**. Ten new subject pairs cover Marketing & Customer Strategy, Brand Strategy & Management, Sales & Consultative Selling, Negotiation & Persuasion, Human Nature & Social Behavior, Memory & Learning, Neuroscience of Behavior & Emotion, Non-Dual Philosophy, Media Studies, and World Culture & Global Cultural Traditions. The original Neuroscience & Brain Function pair remains part of the Life, Mind & Bio-Frontiers cluster.
 
-Publisher and academic source links, edition details, access, rationale and limitations are recorded in `data/foundational-atlas-expansion-2026-12.json`. The original 108 recommendations remain in the original source file and maintain their work IDs and relative order. Display numbering is updated to accommodate the new subjects within the existing clusters. Eight recommendations cross-list active works and one reuses an archived work ID, adding 12 unique active works.
+Publisher and academic source links, edition details, access, rationale and limitations are recorded in `data/foundational-atlas-expansion-2026-12.json`. The original 108 recommendations remain in the original source file and maintain their work IDs and relative order. Display numbering is updated to accommodate the new subjects within the existing clusters. Nine recommendations cross-list active works (including the original and expanded Influence editions), adding 11 unique active works.
 
-Current catalogue totals are 3,081 placements and 2,813 canonical work IDs, including 107 Knowledge subjects or shelves and 949 reading placements (plus the curriculum orientation read).
+Current catalogue totals are 3,081 placements and 2,812 canonical work IDs, including 107 Knowledge subjects or shelves and 949 reading placements (plus the curriculum orientation read).
+
+## December 2026 — Reader feedback pilot
+
+Knowledge book cards and the Reading Studio now offer source-linked reader feedback. The initial Foundational Atlas pilot covers **14 works**, including 24 manually reviewed Hacker News comments about 12 works and work-matched Open Library rating snapshots for 10 works. Each discussion includes an original editorial paraphrase, the comment date, stance, edition scope and direct source link. Ratings show their actual platform, count, edition scope and check date. A reader can request a current Open Library rating for a matched work; lookups are on demand, rate-limited and cached within the session.
+
+Goodreads book links and Reddit/Hacker News discussion searches open the original services. Goodreads stopped issuing public API keys, and Reddit's public Data API migration limits new access, so the explorer uses outbound discovery links for those services. The pilot records no raw comments, Goodreads rating data or Reddit contents. The source and methodology are versioned in `data/reader-feedback-pilot-2026-12.json`. The curated reading order and pair structure are preserved, and the sampled perspectives inform readers' choices as coverage expands.
+
+While matching feedback, the original and expanded editions of *Influence* were connected to the original canonical work ID. The expanded recommendation retains its title, edition and rationale, and saved records under the earlier alternate ID migrate through the existing alias mechanism.

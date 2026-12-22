@@ -46,5 +46,5 @@ for(const id of ['ksec-btn-curriculum','ksec-btn-nonfiction','knowledge-collecti
 const all=[...original.world100.flatMap(s=>s.books),...original.short250,...original.gems350,
  ...original.nonNovel500,...original.india150,...original.scifi100,...sub.flatMap(s=>s.books)];
 assert.equal(all.length,3080);
-assert.equal(new Set(all.map(b=>b.workId)).size,2812);
+assert.equal(new Set(all.map(b=>b.workId)).size,2811);
 console.log('PASS: Nine mastery paths, 23 ReadingAtlas-inspired Explore subjects, Great/Recent Nonfiction, and 64 Foundational Atlas subjects; 107 Knowledge subjects');

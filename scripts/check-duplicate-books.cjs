@@ -34,7 +34,7 @@ const unexpected = [...groups.values()].filter(g => g.length > 1 && !g.some(w =>
 assert.deepEqual(unexpected.map(g => g.map(w => `${w.title} / ${w.author}`)), [], 'Same book listed under more than one work ID');
 
 for (const alias of WORK_ID_ALIASES.keys()) assert.ok(!WORK_BY_ID.has(alias), `Alias ${alias} must not be a separate work`);
-assert.equal(DUPLICATE_CONSOLIDATION.groups, 65);
+assert.equal(DUPLICATE_CONSOLIDATION.groups, 66);
 assert.equal(DUPLICATE_CONSOLIDATION.repeatedCopiesRemoved, 32);
 
 // No list (country, theme, subject, shelf) shows the same work twice.

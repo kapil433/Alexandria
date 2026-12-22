@@ -111,9 +111,9 @@ const activeIdsBeforeExpansion=new Set([...originalIds,...atlasBooks.filter(b=>o
 assert.equal(activeIdsBeforeExpansion.size,2800);
 const expansionBooks=atlasBooks.filter(b=>!originalAtlasIds.has(b.sourceWorkId));
 const newActiveWorks=expansionBooks.filter(b=>!activeIdsBeforeExpansion.has(b.workId)).length;
-assert.equal(newActiveWorks,12,'Eight existing active works are intentionally cross-listed');
-assert.equal(expansionBooks.filter(b=>b.canonicalWorkId && !activeIdsBeforeExpansion.has(b.workId)).length,1,'Preserve the archived canonical work ID');
-assert.equal(new Set(books.map(b=>b.workId)).size,2812,'Catalogue unique works excluding the orientation book');
+assert.equal(newActiveWorks,11,'Nine existing active works are intentionally cross-listed');
+assert.equal(expansionBooks.filter(b=>b.canonicalWorkId && !activeIdsBeforeExpansion.has(b.workId)).length,0,'All reviewed expansion links reuse active canonical IDs');
+assert.equal(new Set(books.map(b=>b.workId)).size,2811,'Catalogue unique works excluding the orientation book');
 assert.ok(books.every(x=>x.title&&x.author&&x.workId));
 assert.equal(actual.authors100.length,102);
 assert.equal(actual.world100.length,101);

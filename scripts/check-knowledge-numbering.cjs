@@ -350,4 +350,82 @@ assert.match(reload.elements.get('studio-notes-list').innerHTML,/Preserved note 
 reload.run('closeBookStudio()');
 assert.equal(reload.window.location.hash,'#discover','Closing a standalone book link returns to Discover');
 assert.equal(reload.run('STATE.activeStudioWorkId'),null);
-console.log('PASS: all 107 Knowledge subjects; reading order, metadata, routes, search, stage filters, Studio context, notes, synthesis and canonical reading state preserved');
+// Community evidence is a separate, offline-safe pilot matched to the canonical Atlas work.
+const feedback=JSON.parse(fs.readFileSync('data/reader-feedback-pilot-2026-12.json','utf8'));
+assert.deepEqual(JSON.parse(run('JSON.stringify(READER_FEEDBACK_PILOT_2026)')),feedback,'Embedded reader feedback must equal its versioned source');
+const observations=feedback.works.flatMap(record=>record.hackerNews||[]);
+assert.equal(feedback.works.filter(record=>record.hackerNews?.length).length,12);
+assert.equal(feedback.works.filter(record=>record.openLibrary).length,10);
+assert.equal(feedback.works.length,14);
+assert.equal(observations.length,24);
+assert.equal(new Set(observations.map(observation=>observation.url)).size,24,'Do not count a comment more than once');
+assert.deepEqual(new Set(observations.map(observation=>observation.stance)),new Set(['positive','mixed','critical']));
+assert.equal(new Set(feedback.works.map(record=>record.workId)).size,feedback.works.length);
+for(const record of feedback.works){
+  assert.ok(run(`WORK_BY_ID.has(${JSON.stringify(record.workId)})`),'Feedback must resolve to an active canonical work');
+  if(record.goodreadsUrl)assert.match(record.goodreadsUrl,/^https:\/\/www\.goodreads\.com\/book\/show\/\d+/);
+  if(record.openLibrary){
+    assert.ok(record.openLibrary.rating>0&&record.openLibrary.rating<=5&&Number.isInteger(record.openLibrary.count)&&record.openLibrary.count>0);
+    assert.match(record.openLibrary.sourceUrl,/^https:\/\/openlibrary\.org\/works\/OL\d+W/);
+  }
+  for(const observation of record.hackerNews||[]){
+    assert.match(observation.url,/^https:\/\/news\.ycombinator\.com\/item\?id=\d+$/);
+    assert.match(observation.date,/^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(observation.summary&&observation.editionScope);
+  }
+}
+go('foundational-108');setQuery('');run("filterKnowledgeDomain('ALL')");
+assert.match(panel.innerHTML,/Reader feedback pilot/);
+for(const record of feedback.works.filter(record=>record.hackerNews?.length||record.openLibrary)){
+  const subject=atlas.find(s=>s.books.some(b=>b.workId===record.workId));
+  assert.ok(subject,'Pilot evidence must be visible in the Foundational Atlas');
+  go('foundational-108',subject.id);
+  assert.ok(panel.innerHTML.includes(`feedback-${record.workId}`));
+  run(`openBookStudio(${JSON.stringify(record.workId)},true,'community',{subjectId:${JSON.stringify(subject.id)}})`);
+  assert.equal(run('STATE.activeStudioTab'),'community');
+  assert.equal(element('stab-panel-community').classList.contains('hidden'),false);
+  const readerPanel=element('stab-panel-community').innerHTML;
+  if(record.goodreadsUrl)assert.ok(readerPanel.includes(escape(record.goodreadsUrl)));
+  if(record.openLibrary){
+    assert.ok(readerPanel.includes(Number(record.openLibrary.rating).toFixed(2)));
+    assert.ok(readerPanel.includes(Number(record.openLibrary.count).toLocaleString()));
+    assert.ok(readerPanel.includes(escape(record.openLibrary.sourceUrl)));
+    assert.match(readerPanel,/Check current rating/);
+  }else assert.ok(!readerPanel.includes('Open Library community rating'),'No rating for unmatched works');
+  for(const observation of record.hackerNews||[]){
+    assert.ok(readerPanel.includes(escape(observation.summary)));
+    assert.ok(readerPanel.includes(escape(observation.url)));
+    assert.ok(readerPanel.includes(observation.date));
+    assert.ok(readerPanel.includes(escape(observation.editionScope)));
+  }
+  assert.match(readerPanel,/https:\/\/www\.reddit\.com\/r\/suggestmeabook\/search/);
+  assert.match(readerPanel,/https:\/\/hn\.algolia\.com\/\?/);
+  run('closeBookStudio()');
+  assert.equal(window.location.hash,`#knowledge/foundational-108/${subject.id}`);
+}
+const unmatched=atlas.flatMap(s=>s.books).find(book=>!feedback.works.some(record=>record.workId===book.workId));
+assert.ok(unmatched);
+run(`openBookStudio(${JSON.stringify(unmatched.workId)},true,'community')`);
+assert.match(element('stab-panel-community').innerHTML,/yet to be reviewed/);
+assert.match(element('stab-panel-community').innerHTML,/https:\/\/www\.goodreads\.com\/search\?q=/);
+assert.ok(!element('stab-panel-community').innerHTML.includes('Open Library community rating'));
+run('closeBookStudio()');
+
+// The expanded Influence recommendation and the original edition share reader evidence and existing notes.
+const influenceAlias='influencethepsychologyofpersuasion__robertbcialdini';
+const influenceId='influence__robertbcialdini';
+assert.equal(run(`WORK_ID_ALIASES.get(${JSON.stringify(influenceAlias)})`),influenceId);
+assert.ok(atlas.find(s=>s.id==='f54-negotiation-persuasion').books.some(b=>b.workId===influenceId&&b.title.includes('New and Expanded')));
+const aliasReload=createHarness(fs.readFileSync(process.argv[2]||'index.html','utf8'));
+aliasReload.storage.set('alexandria_polymath_atlas_v1',JSON.stringify({userLibrary:{[influenceAlias]:{
+  workId:influenceAlias,title:'Influence, New and Expanded',author:'Robert B. Cialdini',status:'Reading',rating:4,notes:[{id:'legacy-influence',type:'Core Insight',mode:'Paraphrase',text:'Preserve this edition note.'}],summary:{thesis:'Shared insight.',takeaways:'',reflection:'',updatedAt:'2026-12-22'}
+}},customBooks:[]}));
+aliasReload.run('loadPersistedState()');
+assert.equal(aliasReload.run(`STATE.userLibrary[${JSON.stringify(influenceAlias)}]`),undefined);
+assert.equal(aliasReload.run(`STATE.userLibrary[${JSON.stringify(influenceId)}].notes[0].text`),'Preserve this edition note.');
+aliasReload.history.replaceState(null,'',`#book/${influenceAlias}`);
+aliasReload.run('handleHashRoute()');
+assert.equal(aliasReload.run('STATE.activeStudioWorkId'),influenceId,'Legacy book links resolve after edition merge');
+assert.match(aliasReload.elements.get('stab-panel-community').innerHTML,/Earlier edition/);
+assert.equal(run('JSON.stringify(DATA)'),before,'Feedback rendering must leave catalogue metadata unchanged');
+console.log('PASS: all 107 Knowledge subjects; reading order, metadata, routes, search, stage filters, Studio context, notes, synthesis, community evidence and canonical reading state preserved');
