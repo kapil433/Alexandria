@@ -411,6 +411,45 @@ assert.match(element('stab-panel-community').innerHTML,/https:\/\/www\.goodreads
 assert.ok(!element('stab-panel-community').innerHTML.includes('Open Library community rating'));
 run('closeBookStudio()');
 
+// Every canonical work has live lookup controls and original-service discovery links.
+const allReaderPanels=JSON.parse(run('JSON.stringify([...WORK_BY_ID.values()].map(book=>({id:book.workId,panel:renderReaderFeedbackPanel(book),card:renderReaderFeedbackCard(book)})))'));
+assert.equal(allReaderPanels.length,2812);
+for(const {id,panel:readerPanel,card} of allReaderPanels){
+  assert.match(readerPanel,/Check current rating|Find current ratings/,id);
+  assert.match(readerPanel,/Find discussion links/,id);
+  assert.match(readerPanel,/https:\/\/www\.goodreads\.com\//,id);
+  assert.match(readerPanel,/https:\/\/www\.reddit\.com\/r\/suggestmeabook\/search/,id);
+  assert.match(card,/Reader feedback|Find reader feedback/,id);
+}
+const lookupIdentity={mainTitle:'Pride and Prejudice',author:'Jane Austen',lastName:'Austen'};
+const libraryHits=[
+  {key:'/works/OL123W',title:'Pride and Prejudice',author_name:['Jane Austen'],ratings_average:4.25,ratings_count:1200},
+  {key:'/works/OL124W',title:'Pride and Prejudice',author_name:['Another Author'],ratings_average:4.9,ratings_count:10},
+  {key:'/works/OL125W',title:'Pride and Prejudice: Illustrated',author_name:['Jane Austen'],ratings_average:9,ratings_count:3},
+  {key:'/works/OL126W',title:'Pride and Prejudice',author_name:['Jane Austen'],ratings_count:0},
+  {key:'/works/OL123W',title:'Pride and Prejudice',author_name:['Jane Austen']},
+  {key:'https://invalid.example',title:'Pride and Prejudice',author_name:['Jane Austen']}
+];
+const libraryCandidates=JSON.parse(run(`JSON.stringify(readerLibraryCandidates(${JSON.stringify(libraryHits)},${JSON.stringify(lookupIdentity)}))`));
+assert.equal(libraryCandidates.length,4);
+assert.equal(libraryCandidates[0].matched,true);
+assert.deepEqual(libraryCandidates[0].rating,{count:1200,average:4.25});
+assert.equal(libraryCandidates[1].matched,false);
+assert.equal(libraryCandidates[2].rating,null,'Out-of-range source ratings must never be shown');
+assert.equal(libraryCandidates[3].rating.count,0,'Zero ratings must not be rendered as a score');
+const hnIdentity={mainTitle:'Influence',author:'Robert B. Cialdini',lastName:'Cialdini'};
+const hnHits=[
+  {objectID:'111',story_id:100,story_title:'Books to read',comment_text:'I recommend <i>Influence</i> by Cialdini.',created_at:'2026-01-04T00:00:00Z'},
+  {objectID:'112',story_id:100,story_title:'Books to read',comment_text:'Influence by Cialdini was interesting.'},
+  {objectID:'113',story_id:101,story_title:'Influence of money',comment_text:'The influence of money in politics.'},
+  {objectID:'114',story_id:102,story_title:'Reading notes',comment_text:'I read Influence by Cialdini last week.'},
+  {objectID:'unsafe',story_id:103,comment_text:'I recommend Influence by Cialdini.'}
+];
+const hnCandidates=JSON.parse(run(`JSON.stringify(readerHnCandidates(${JSON.stringify(hnHits)},${JSON.stringify(hnIdentity)}))`));
+assert.deepEqual(hnCandidates.map(hit=>({id:hit.id,possibleRecommendation:hit.possibleRecommendation})),[{id:'111',possibleRecommendation:true},{id:'114',possibleRecommendation:false}]);
+assert.equal(hnCandidates[0].date,'2026-01-04');
+assert.ok(hnCandidates.every(hit=>!('comment_text' in hit)), 'Search results retain links and metadata only');
+
 // The expanded Influence recommendation and the original edition share reader evidence and existing notes.
 const influenceAlias='influencethepsychologyofpersuasion__robertbcialdini';
 const influenceId='influence__robertbcialdini';

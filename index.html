@@ -739,6 +739,19 @@
     .reader-link { color: var(--accent-primary); font-size: .77rem; font-weight: 600; }
     .reader-source-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,205px),1fr)); gap: .5rem; }
     .reader-source-link { padding: .55rem .7rem; text-align: center; font-size: .77rem; line-height: 1.4; min-height: 2.6rem; }
+    .reader-lookup-result:empty { display: none; }
+    .reader-lookup-result { display: grid; gap: .65rem; }
+    .reader-live-match { display: grid; gap: .45rem; padding: .75rem .85rem; border: 1px solid var(--border-subtle); border-radius: .55rem; background: var(--bg-subtle); }
+    .reader-live-match > strong, .reader-candidate-row strong { color: var(--text-primary); font-size: .88rem; line-height: 1.4; }
+    .reader-live-score { color: var(--accent-primary); font-weight: 700; font-size: .88rem; }
+    .reader-candidates { padding: .45rem 0; }
+    .reader-candidates summary { cursor: pointer; font-weight: 600; color: var(--accent-primary); }
+    .reader-candidate-list { display: grid; gap: .35rem; margin-top: .45rem; }
+    .reader-candidate-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: .5rem; padding: .65rem .75rem; }
+    .reader-candidate-row > div:first-child { display: grid; gap: .2rem; flex: 1 1 14rem; overflow-wrap: anywhere; }
+    .reader-candidate-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+    .reader-source-link:disabled { opacity: .6; cursor: wait; }
+
     .k-search-highlight { background: var(--badge-bg); color: var(--accent-primary); border-radius: .15rem; padding: 0 .08rem; }
     .k-empty { color: var(--text-muted); font-size: .85rem; line-height: 1.6; text-align: center; padding: 1.3rem .6rem; }
     .k-explorer-note { color: var(--text-muted); border-top: 1px solid var(--border-subtle); margin: 1.15rem 0 0; padding: .85rem 0 0; font-size: .74rem; line-height: 1.55; }
@@ -2468,6 +2481,10 @@
     const READER_LIVE_RATINGS = new Map();
     let readerRatingRequestActive = false;
     let readerRatingNextAt = 0;
+    const READER_LIBRARY_SEARCH_CACHE = new Map();
+    const READER_HN_SEARCH_CACHE = new Map();
+    let readerHnRequestActive = false;
+    let readerHnNextAt = 0;
 
     const DEMO_LIBRARY_DATA = {
       "thebrotherskaramazov__fyodordostoevsky": {
@@ -3133,6 +3150,7 @@
               </div>` : ""}
             ${disambig}
           </div>
+          ${renderReaderFeedbackCard(b)}
           <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
             <button type="button" onclick="event.stopPropagation(); openBookStudio('${escapeHtml(b.workId)}')" class="alx-btn-secondary px-2.5 py-1 text-xs">
               <span>Book Studio &amp; Notes</span>
@@ -3937,6 +3955,7 @@
             </div>
             ${b.translator ? `<div class="text-[11px] alx-text-muted"><strong>English Translation:</strong> ${escapeHtml(b.translator)}</div>` : ""}
             <p class="text-xs alx-text-secondary leading-relaxed">${escapeHtml(b.note || "")}</p>
+            ${renderReaderFeedbackCard(b)}
             <div class="pt-1 flex items-center justify-between">
               <span class="text-[11px] alx-accent-text font-medium">Open Book Studio &amp; Notes →</span>
               <button type="button" onclick="event.stopPropagation(); quickToggleWantToRead('${escapeHtml(b.workId)}')" class="alx-btn-secondary px-2 py-0.5 text-[11px]" aria-pressed="${Boolean(uRec && uRec.status)}" title="${uRec && uRec.status ? 'Remove from shelf; keep personal notes' : 'Save to Library'}">
@@ -3998,6 +4017,7 @@
                 <span class="alx-badge">${escapeHtml(s.theme)}</span>
               </div>
               <p class="text-xs alx-text-muted">${escapeHtml(s.note || "")}</p>
+              ${renderReaderFeedbackCard(s)}
             </div>
             <button type="button" onclick="event.stopPropagation(); openBookStudio('${escapeHtml(s.workId)}')" class="alx-btn-secondary px-2.5 py-1 text-xs shrink-0">Studio →</button>
           </div>
@@ -4578,11 +4598,33 @@
         : `<button type="button" class="k-breadcrumb-item" onclick="navigateTo('knowledge','${item.route}')">${escapeHtml(item.title)}</button><span class="k-breadcrumb-separator" aria-hidden="true">›</span>`).join("");
     }
 
+    function readerLookupIdentity(book) {
+      const title = String(book.title || "").trim();
+      const mainTitle = readerMainTitle(title);
+      const author = String(book.author || "").replace(/^edited by\s+/i,"").split(/\s*(?:&|;| and |,)\s*/)[0].replace(/\([^)]*\)/g," ").trim();
+      const lastName = author.split(/\s+/).pop() || "";
+      return {title,mainTitle,author,lastName,key:`${book.workId}|${title}|${author}`};
+    }
+
+    function readerMainTitle(value) {
+      const title = String(value || "").trim();
+      return title.split(/[:;]/)[0].replace(/\s*\([^)]*\bedition\b[^)]*\)\s*$/i,"").trim() || title;
+    }
+
+    function readerNormalize(value) {
+      return String(value ?? "").normalize("NFKD").replace(/\p{M}+/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+    }
+
+    function readerCurrentBook(workId) {
+      const canonical = WORK_BY_ID.get(workId) || STATE.userLibrary[workId];
+      const subjectId = STATE.studioContext?.subjectId;
+      const subject = subjectId && DATA.polymath51.find(item => item.id === subjectId);
+      return subject?.books.find(item => item.workId === workId) || canonical;
+    }
+
     function readerFeedbackLinks(book, feedback) {
-      const mainTitle = String(book.title || "").split(":")[0].trim();
-      const firstAuthor = String(book.author || "").split(/\s*(?:&|;| and |\(ed\.)\s*/)[0].trim();
-      const lastName = firstAuthor.split(/\s+/).pop() || firstAuthor;
-      const discussionQuery = encodeURIComponent(`${mainTitle} ${lastName}`.trim());
+      const identity = readerLookupIdentity(book);
+      const discussionQuery = encodeURIComponent(`${identity.mainTitle} ${identity.lastName}`.trim());
       const bookQuery = encodeURIComponent(`${book.title || ""} ${book.author || ""}`.trim());
       return [
         {label: feedback?.goodreadsUrl ? "Goodreads book & reviews" : "Search Goodreads books", url: feedback?.goodreadsUrl || `https://www.goodreads.com/search?q=${bookQuery}`},
@@ -4600,10 +4642,11 @@
         ${observations.length ? `<span class="alx-badge reader-source-badge">HN · ${observations.length} reviewed ${observations.length === 1 ? "comment" : "comments"}</span>` : ""}`;
     }
 
-    function renderReaderFeedbackCard(book, subject) {
+    function renderReaderFeedbackCard(book, subject = null) {
       const feedback = READER_FEEDBACK_BY_WORK_ID.get(book.workId);
+      const context = subject ? `,{subjectId:'${escapeHtml(subject.id)}'}` : "";
       return `<div class="reader-card-feedback">
-        <button type="button" class="reader-text-button" data-knowledge-focus="feedback-${escapeHtml(book.workId)}" onclick="openBookStudio('${escapeHtml(book.workId)}',true,'community',{subjectId:'${escapeHtml(subject.id)}'})">${feedback?.openLibrary || feedback?.hackerNews?.length ? "Reader feedback" : "Find reader feedback"} →</button>
+        <button type="button" class="reader-text-button" data-knowledge-focus="feedback-${escapeHtml(book.workId)}" onclick="event.stopPropagation(); openBookStudio('${escapeHtml(book.workId)}',true,'community'${context})">${feedback?.openLibrary || feedback?.hackerNews?.length ? "Reader feedback" : "Find reader feedback"} →</button>
         ${readerFeedbackBadges(feedback)}
       </div>`;
     }
@@ -4617,7 +4660,7 @@
       if (!entries.length) return "";
       return `<section class="reader-overview">
         <div class="reader-overview-heading"><h2 class="font-serif-editorial">Reader feedback pilot</h2><span class="alx-badge">${entries.length} books with evidence</span></div>
-        <p class="reader-muted">Explore a small set of source-linked reader perspectives and work ratings. The subject pairs retain their curated reading order.</p>
+        <p class="reader-muted">Each book supports on-demand community lookups. These selections also have individually reviewed comments or matched rating snapshots.</p>
         <div class="reader-overview-grid">${entries.map(({book,subject})=>`
           <button type="button" class="reader-overview-book" data-knowledge-focus="feedback-overview-${escapeHtml(book.workId)}" onclick="openBookStudio('${escapeHtml(book.workId)}',true,'community',{subjectId:'${escapeHtml(subject.id)}'})">
             <span class="reader-overview-title">${escapeHtml(book.title)}</span>
@@ -4682,12 +4725,180 @@
       }
     }
 
+    function readerLibraryCandidates(docs, identity) {
+      const titleKey = readerNormalize(identity.mainTitle);
+      const authorKey = readerNormalize(identity.author);
+      const seen = new Set();
+      const candidates = [];
+      for (const doc of Array.isArray(docs) ? docs : []) {
+        const olid = String(doc.key || "").replace(/^\/works\//,"");
+        if (!/^OL\d+W$/.test(olid) || seen.has(olid) || !doc.title) continue;
+        seen.add(olid);
+        const authors = Array.isArray(doc.author_name) ? doc.author_name.filter(name => typeof name === "string") : [];
+        const count = doc.ratings_count;
+        const average = doc.ratings_average;
+        const hasRating = Number.isInteger(count) && count >= 0 && (count === 0 || Number.isFinite(average) && average >= 1 && average <= 5);
+        const matched = Boolean(titleKey && authorKey && readerNormalize(readerMainTitle(doc.title)) === titleKey && authors.some(name => readerNormalize(name) === authorKey));
+        candidates.push({olid,title:String(doc.title),authors,year:Number.isInteger(doc.first_publish_year)?doc.first_publish_year:null, rating:hasRating?{count,average}:null, matched});
+      }
+      return candidates.slice(0,6);
+    }
+
+    function readerLibraryLookupMarkup(workId, lookup) {
+      if (!lookup.candidates.length) return '<p class="reader-muted">Open Library returned no matching work candidates. Try the external book search for alternate titles or translations.</p>';
+      const selected = lookup.selectedIndex === null ? null : lookup.candidates[lookup.selectedIndex];
+      const ratingText = selected?.rating ? selected.rating.count > 0
+        ? `★ ${selected.rating.average.toFixed(2)} / 5 · ${selected.rating.count.toLocaleString()} ${selected.rating.count === 1 ? "rating" : "ratings"}`
+        : "Open Library reports zero ratings for this work record."
+        : "The search response has no aggregate rating for this work record.";
+      return `${selected ? `<div class="reader-live-match">
+        <div class="reader-observation-meta"><span class="alx-badge">${lookup.userSelected ? "Reader-selected source work" : "Title and author match"}</span><span>Checked ${escapeHtml(lookup.checkedAt)}</span></div>
+        <strong>${escapeHtml(selected.title)}</strong>
+        <span class="reader-muted">${escapeHtml(selected.authors.join(", ") || "Author unavailable")}${selected.year ? ` · First published ${selected.year}` : ""}</span>
+        <div class="reader-live-score">${escapeHtml(ratingText)}</div>
+        <p class="reader-muted">Work-level results from Open Library's search index. Editions may differ from Alexandria's listing.</p>
+        <a class="reader-link" href="https://openlibrary.org/works/${escapeHtml(selected.olid)}" target="_blank" rel="noopener noreferrer">Open source work ↗</a>
+      </div>` : '<p class="reader-muted">Choose a matching title and author below to view that work’s rating. The search did not identify a unique exact match.</p>'}
+      ${lookup.candidates.length > 1 || !selected ? `<details class="reader-candidates" ${selected ? "" : "open"}><summary>Source matches (${lookup.candidates.length})</summary>
+      <div class="reader-candidate-list">${lookup.candidates.map((candidate,index)=>`
+        <div class="reader-candidate-row">
+          <div>
+            <strong>${escapeHtml(candidate.title)}</strong>
+            <span class="reader-muted">${escapeHtml(candidate.authors.join(", ") || "Author unavailable")}${candidate.year ? ` · ${candidate.year}` : ""}</span>
+            <span class="reader-muted">${candidate.matched ? "Title and author match · " : ""}${escapeHtml(candidate.olid)}${candidate.rating ? ` · ${candidate.rating.count.toLocaleString()} ${candidate.rating.count===1?"rating":"ratings"}` : ""}</span>
+          </div>
+          <div class="reader-candidate-actions"><a class="reader-link" href="https://openlibrary.org/works/${escapeHtml(candidate.olid)}" target="_blank" rel="noopener noreferrer">Source ↗</a><button type="button" class="alx-btn-secondary reader-source-link" onclick="selectReaderLibraryWork('${escapeHtml(workId)}',${index})">View rating</button></div>
+        </div>`).join("")}</div></details>` : ""}`;
+    }
+
+    function selectReaderLibraryWork(workId, index) {
+      if (STATE.activeStudioWorkId !== workId) return;
+      const book = readerCurrentBook(workId);
+      const lookup = book && READER_LIBRARY_SEARCH_CACHE.get(readerLookupIdentity(book).key);
+      if (!lookup || !Number.isInteger(index) || !lookup.candidates[index]) return;
+      lookup.selectedIndex = index;
+      lookup.userSelected = true;
+      const output = document.getElementById("reader-library-search-result");
+      if (output) output.innerHTML = readerLibraryLookupMarkup(workId,lookup);
+    }
+
+    async function lookupReaderLibraryRatings(workId) {
+      if (STATE.activeStudioWorkId !== workId) return;
+      const book = readerCurrentBook(workId);
+      const output = document.getElementById("reader-library-search-result");
+      const button = document.getElementById("reader-library-search-button");
+      if (!book || !output || !button) return;
+      const identity = readerLookupIdentity(book);
+      const cached = READER_LIBRARY_SEARCH_CACHE.get(identity.key);
+      if (cached && Date.now() - cached.fetchedAt < 5 * 60 * 1000) {
+        output.innerHTML = readerLibraryLookupMarkup(workId,cached);
+        return;
+      }
+      if (readerRatingRequestActive || Date.now() < readerRatingNextAt) { output.textContent = "A rating lookup just started or completed. Try again shortly."; return; }
+      readerRatingRequestActive = true;
+      readerRatingNextAt = Date.now() + 1000;
+      button.disabled = true;
+      output.textContent = "Finding matching Open Library works…";
+      try {
+        const url = `https://openlibrary.org/search.json?title=${encodeURIComponent(identity.mainTitle)}&author=${encodeURIComponent(identity.author)}&fields=key,title,author_name,first_publish_year,ratings_average,ratings_count&limit=6`;
+        const response = await fetch(url,{credentials:"omit",signal:AbortSignal.timeout(12000)});
+        if (!response.ok) throw Error("Search unavailable");
+        const data = await response.json();
+        if (!Array.isArray(data.docs)) throw Error("Invalid search response");
+        const candidates = readerLibraryCandidates(data.docs,identity);
+        const exact = candidates.map((candidate,index)=>candidate.matched?index:-1).filter(index=>index>=0);
+        const lookup = {candidates,selectedIndex:exact.length===1?exact[0]:null,userSelected:false,fetchedAt:Date.now(),checkedAt:new Date().toISOString().slice(0,10)};
+        READER_LIBRARY_SEARCH_CACHE.set(identity.key,lookup);
+        if (STATE.activeStudioWorkId === workId && readerLookupIdentity(readerCurrentBook(workId)).key === identity.key) {
+          document.getElementById("reader-library-search-result").innerHTML = readerLibraryLookupMarkup(workId,lookup);
+        }
+      } catch (error) {
+        if (STATE.activeStudioWorkId === workId) document.getElementById("reader-library-search-result").textContent = "Open Library search is temporarily unavailable. Use the external source link below, or try again later.";
+      } finally {
+        readerRatingRequestActive = false;
+        if (STATE.activeStudioWorkId === workId) {
+          const activeButton = document.getElementById("reader-library-search-button");
+          if (activeButton) activeButton.disabled = false;
+        }
+      }
+    }
+
+    function readerHnCandidates(hits, identity) {
+      const title = readerNormalize(identity.mainTitle);
+      const surname = readerNormalize(identity.lastName);
+      const specific = title.split(" ").length >= 3 && title.length >= 12;
+      const seen = new Set();
+      const matches = [];
+      if (!title) return matches;
+      for (const hit of Array.isArray(hits)?hits:[]) {
+        const id = String(hit.objectID || "");
+        const threadId = String(hit.story_id || id);
+        if (!/^\d+$/.test(id) || seen.has(threadId)) continue;
+        // Analyze only the transient search hit for title relevance. No raw comment is displayed or stored.
+        const story = typeof hit.story_title === "string" ? hit.story_title : "Hacker News discussion";
+        const plainComment = String(hit.comment_text || "").replace(/<[^>]*>/g," ").replace(/&(?:#\d+|#x[0-9a-f]+|[a-z]+);/gi," ");
+        const context = ` ${readerNormalize(`${plainComment} ${story}`)} `;
+        if (!context.includes(` ${title} `) || (!specific && (!surname || !context.includes(` ${surname} `)))) continue;
+        const comment = readerNormalize(plainComment);
+        const position = comment.indexOf(title);
+        const nearby = position < 0 ? comment : comment.slice(Math.max(0,position-160),position+title.length+160);
+        const possibleRecommendation = /\b(recommend(?:ed|ation|s)?|worth reading|must read|excellent book|great book|favorite book|helpful book)\b/.test(nearby);
+        const date = String(hit.created_at || "").slice(0,10);
+        matches.push({id,story:story.slice(0,280),date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:"",possibleRecommendation});
+        seen.add(threadId);
+        if (matches.length >= 6) break;
+      }
+      return matches;
+    }
+
+    function readerHnLookupMarkup(lookup) {
+      if (!lookup.matches.length) return '<p class="reader-muted">The search returned no sufficiently specific title matches. Use the external HN search to try other wording or author names.</p>';
+      return `<p class="reader-muted">${lookup.matches.length} candidate ${lookup.matches.length===1?"discussion":"discussions"} · Checked ${escapeHtml(lookup.checkedAt)}. Live keyword matches require review before they count as recommendations.</p><div class="reader-candidate-list">
+        ${lookup.matches.map(match=>`<div class="reader-candidate-row"><div><strong>${escapeHtml(match.story)}</strong><span class="reader-muted">${match.possibleRecommendation ? "Possible recommendation discussion" : "Related title match"}${match.date ? ` · ${escapeHtml(match.date)}` : ""}</span></div><a class="reader-link" href="https://news.ycombinator.com/item?id=${escapeHtml(match.id)}" target="_blank" rel="noopener noreferrer">Read comment ↗</a></div>`).join("")}</div>`;
+    }
+
+    async function lookupReaderHnDiscussions(workId) {
+      if (STATE.activeStudioWorkId !== workId) return;
+      const book = readerCurrentBook(workId);
+      const output = document.getElementById("reader-hn-search-result");
+      const button = document.getElementById("reader-hn-search-button");
+      if (!book || !output || !button) return;
+      const identity = readerLookupIdentity(book);
+      const cached = READER_HN_SEARCH_CACHE.get(identity.key);
+      if (cached && Date.now()-cached.fetchedAt<5*60*1000) { output.innerHTML=readerHnLookupMarkup(cached); return; }
+      if (readerHnRequestActive || Date.now()<readerHnNextAt) { output.textContent="A discussion lookup just started or completed. Try again shortly."; return; }
+      readerHnRequestActive=true;
+      readerHnNextAt=Date.now()+1000;
+      button.disabled=true;
+      output.textContent="Finding Hacker News discussions…";
+      try {
+        const titleKey=readerNormalize(identity.mainTitle);
+        const query=titleKey.split(" ").length>=3&&titleKey.length>=12?identity.mainTitle:`${identity.mainTitle} ${identity.lastName}`.trim();
+        const url=`https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(query)}&tags=comment&hitsPerPage=15`;
+        const response=await fetch(url,{credentials:"omit",signal:AbortSignal.timeout(12000)});
+        if (!response.ok) throw Error("Discussion search unavailable");
+        const data=await response.json();
+        if (!Array.isArray(data.hits)) throw Error("Invalid discussion response");
+        const lookup={matches:readerHnCandidates(data.hits,identity),fetchedAt:Date.now(),checkedAt:new Date().toISOString().slice(0,10)};
+        READER_HN_SEARCH_CACHE.set(identity.key,lookup);
+        if (STATE.activeStudioWorkId===workId && readerLookupIdentity(readerCurrentBook(workId)).key===identity.key) document.getElementById("reader-hn-search-result").innerHTML=readerHnLookupMarkup(lookup);
+      } catch (error) {
+        if (STATE.activeStudioWorkId===workId) document.getElementById("reader-hn-search-result").textContent="Hacker News search is temporarily unavailable. Use the external discussion search below or try again later.";
+      } finally {
+        readerHnRequestActive=false;
+        if (STATE.activeStudioWorkId===workId) {const active=document.getElementById("reader-hn-search-button");if(active)active.disabled=false;}
+      }
+    }
+
     function renderReaderFeedbackPanel(book) {
       const feedback = READER_FEEDBACK_BY_WORK_ID.get(book.workId);
       const rating = feedback?.openLibrary;
       const observations = feedback?.hackerNews || [];
       const stanceLabel = {positive:"Positive perspective",mixed:"Mixed perspective",critical:"Critical perspective"};
       const links = readerFeedbackLinks(book,feedback);
+      const identity = readerLookupIdentity(book);
+      const libraryLookup = READER_LIBRARY_SEARCH_CACHE.get(identity.key);
+      const hnLookup = READER_HN_SEARCH_CACHE.get(identity.key);
       return `<div class="reader-panel">
         <div class="reader-panel-header">
           <h3 class="font-serif-editorial">Community perspectives</h3>
@@ -4702,7 +4913,12 @@
             <button type="button" id="reader-live-rating-button" class="alx-btn-secondary reader-source-link" onclick="refreshReaderRating('${escapeHtml(book.workId)}')">Check current rating</button>
           </div>
           <p id="reader-live-rating-result" class="reader-muted" aria-live="polite">${READER_LIVE_RATINGS.has(book.workId) ? escapeHtml(readerLiveRatingText(READER_LIVE_RATINGS.get(book.workId))) : ""}</p>
-        </section>` : ""}
+        </section>` : `<section class="reader-source-panel">
+          <div class="reader-source-heading"><h4>Open Library reader ratings</h4><span class="alx-badge">Live work lookup</span></div>
+          <p class="reader-muted">Find work-level reader ratings by book title and author. Review the matches if there is more than one plausible work.</p>
+          <div class="reader-rating-actions"><button type="button" id="reader-library-search-button" class="alx-btn-secondary reader-source-link" onclick="lookupReaderLibraryRatings('${escapeHtml(book.workId)}')">Find current ratings</button></div>
+          <div id="reader-library-search-result" class="reader-muted reader-lookup-result" aria-live="polite">${libraryLookup ? readerLibraryLookupMarkup(book.workId,libraryLookup) : ""}</div>
+        </section>`}
         ${observations.length ? `<section class="reader-source-panel">
           <div class="reader-source-heading"><h4>Hacker News reader perspectives</h4><span class="alx-badge">${observations.length} reviewed ${observations.length === 1 ? "comment" : "comments"}</span></div>
           <p class="reader-muted">Selected discussions reviewed ${escapeHtml(READER_FEEDBACK_PILOT_2026.meta.checkedAt)}. Individual reader views, with date and edition context.</p>
@@ -4714,11 +4930,17 @@
               <a href="${escapeHtml(observation.url)}" target="_blank" rel="noopener noreferrer" class="reader-link">Read the original discussion ↗</a>
             </article>`).join("")}</div>
         </section>` : ""}
-        ${!rating && !observations.length ? `<div class="reader-source-panel reader-muted">Reader feedback for this title has yet to be reviewed in the pilot. Use the source searches below to discover reviews and discussions.</div>` : ""}
+        <section class="reader-source-panel">
+          <div class="reader-source-heading"><h4>Find Hacker News discussions</h4><span class="alx-badge">Live discussion search</span></div>
+          <p class="reader-muted">Search for this book in public Hacker News discussions. Candidate matches are linked for you to read in context.</p>
+          <div class="reader-rating-actions"><button type="button" id="reader-hn-search-button" class="alx-btn-secondary reader-source-link" onclick="lookupReaderHnDiscussions('${escapeHtml(book.workId)}')">Find discussion links</button></div>
+          <div id="reader-hn-search-result" class="reader-muted reader-lookup-result" aria-live="polite">${hnLookup ? readerHnLookupMarkup(hnLookup) : ""}</div>
+        </section>
+        ${!rating && !observations.length ? `<div class="reader-source-panel reader-muted">This title has yet to be reviewed in the pilot. The live lookups and reader discovery links are available across Alexandria.</div>` : ""}
         <section class="reader-source-panel">
           <h4>Explore reviews and recommendations</h4>
           <div class="reader-source-links">${links.map(link=>`<a class="alx-btn-secondary reader-source-link" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(link.label)} ↗</a>`).join("")}</div>
-          <p class="reader-muted">Goodreads and Reddit open external pages; their book editions or search results may vary. Rating snapshots come from matched Open Library work records. Hacker News entries are reviewed individual perspectives.</p>
+          <p class="reader-muted">Goodreads and Reddit open external pages. Open Library lookups and Hacker News candidate searches use their public APIs only when you request them. Reviewed perspectives and matched rating snapshots appear independently.</p>
         </section>
       </div>`;
     }
@@ -5021,6 +5243,7 @@
               ${r.personalTags ? `<div class="text-[11px] alx-text-muted">Tags: ${escapeHtml(r.personalTags)}</div>` : ""}
               ${hasSum ? `<p class="text-xs alx-text-secondary line-clamp-2 italic">"${escapeHtml(r.summary.thesis || r.summary.takeaways)}"</p>` : `<p class="text-xs alx-text-muted">${escapeHtml(catBook.note || catBook.why || "Open Book Studio to write your synthesis summary and notes.")}</p>`}
             </div>
+            ${renderReaderFeedbackCard(catBook)}
             <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="alx-text-muted">${hasSum ? "✓ Synthesis Summary" : "No Summary Yet"} · ${notesCount} ${notesCount === 1 ? "Note" : "Notes"}</span>
               <div class="flex flex-wrap items-center gap-2">
